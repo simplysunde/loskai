@@ -181,6 +181,7 @@ class Action:
     target: str | None = None  # None: the machine; else a kind of row in TARGETS
     ask: str | None = None  # a kind in TARGETS: a name typed on the page, passed like a target
     confirm: str | None = None  # asked before it runs, when it is hard to undo
+    confirm_name: bool = False  # and its row's name typed first, when it can't be undone
     # The tmux session it runs in: None for Loskai's own (`session_name`), a name to share
     # one between actions (with `-<target>`), False for none — an action that is tmux itself.
     session: str | bool | None = None
@@ -270,7 +271,7 @@ def parse(tool_id: str, doc: object) -> Tool:
         # `on:` would be YAML 1.1's `true`, hence `target`.
         extra = set(raw) - {
             "label", "description", "run", "target", "ask", "confirm", "session", "automatic", "when", "otherwise", "place",
-            "unless"}
+            "unless", "confirm_name"}
         if extra:
             problems.append(f"`{where}`: unknown keys: {', '.join(sorted(map(str, extra)))}")
         for key in ("label", "description"):
@@ -295,6 +296,11 @@ def parse(tool_id: str, doc: object) -> Tool:
         confirm = raw.get("confirm")
         if confirm is not None and (not isinstance(confirm, str) or not confirm.strip()):
             problems.append(f"`{where}.confirm` must be a sentence")
+        confirm_name = raw.get("confirm_name", False)
+        if not isinstance(confirm_name, bool):
+            problems.append(f"`{where}.confirm_name` must be true or false")
+        elif confirm_name and (confirm is None or target is None):
+            problems.append(f"`{where}.confirm_name` needs a `confirm` and a `target`: the row's name is what is typed")
         automatic = raw.get("automatic", False)
         if not isinstance(automatic, bool):
             problems.append(f"`{where}.automatic` must be true or false")
@@ -320,6 +326,7 @@ def parse(tool_id: str, doc: object) -> Tool:
         actions[action_id] = Action(
             id=action_id, label=str(raw.get("label", "")), description=str(raw.get("description", "")),
             run=run if isinstance(run, dict | str) else "", target=target, ask=ask, confirm=confirm,
+            confirm_name=confirm_name is True,
             session=session, automatic=automatic is True, when=when if when in WHEN else None,
             otherwise=otherwise if otherwise in OTHERWISE else "hidden",
             place=place if place in PLACES else "card", unless=tuple(unless),
@@ -434,6 +441,7 @@ def view(tool: Tool) -> dict:
             {"id": a.id, "label": a.label, "description": a.description, "target": a.target,
              "ask": a.ask, "confirm": a.confirm, "session": a.session, "automatic": a.automatic,
              "when": a.when, "otherwise": a.otherwise, "place": a.place, "unless": list(a.unless),
+             "confirm_name": a.confirm_name,
              "run": a.run}
             for a in tool.actions.values()
         ],

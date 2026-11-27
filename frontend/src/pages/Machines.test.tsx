@@ -179,7 +179,7 @@ const TOOLS = [
       { id: "delete-key", label: "Delete", description: "Delete it.", target: "key", ask: null, confirm: "Its file goes for good.", session: false, run: "rm" },
       { id: "own-key", label: "Own key", description: "Its own key.", target: "project", ask: null, confirm: null, session: false, place: "settings", run: "ssh-keygen" },
       { id: "machine-key", label: "Machine's key", description: "The machine's again.", target: "project", ask: null, confirm: null, session: false, place: "settings", run: "git config --unset core.sshCommand" },
-      { id: "delete-project", label: "Delete project", description: "Delete its folder.", target: "project", ask: null, confirm: "Its folder goes from this machine.", session: false, place: "settings", automatic: true, run: "rm -rf" },
+      { id: "delete-project", label: "Delete project", description: "Delete its folder.", target: "project", ask: null, confirm: "Its folder goes from this machine.", confirm_name: true, session: false, place: "settings", automatic: true, run: "rm -rf" },
     ],
     settings: [
       { id: "name", label: "Name", description: "On every commit.", value: "git-name", read: "git config --global user.name", write: "x" },
@@ -1998,7 +1998,13 @@ test("Delete project is at its settings' foot, and its confirm says what goes wi
   fireEvent.click(within(site).getByRole("button", { name: "Delete project" }));
   const confirm = await screen.findByRole("dialog", { name: /Delete project: site — Storage box/ });
   expect(confirm).toHaveTextContent("site has 2 commits not pushed and uncommitted changes: they go with it. Its folder goes from this machine.");
-  fireEvent.click(within(confirm).getByRole("button", { name: "Delete project" }));
+  // Its name typed first, exactly.
+  const go = within(confirm).getByRole("button", { name: "Delete project" });
+  expect(go).toBeDisabled();
+  fireEvent.change(within(confirm).getByLabelText("Type site to confirm"), { target: { value: "Site" } });
+  expect(go).toBeDisabled();
+  fireEvent.change(within(confirm).getByLabelText("Type site to confirm"), { target: { value: "site" } });
+  fireEvent.click(go);
   expect(await screen.findByText("shell at /api/ssh/machines/nas/terminal?tool=git&action=delete-project&target=site")).toBeInTheDocument();
 
   fireEvent.click(await within(tools).findByRole("button", { name: "Project settings for blog" }));

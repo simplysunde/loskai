@@ -14,6 +14,8 @@ uncommitted changes — as the overview last read it (`ahead` counts only agains
 upstream, so a branch never pushed isn't named), and the run deletes. It refuses only while
 `claude-<project>` or `project-<project>` runs, since a session would be left in a folder
 that is gone. The project's deploy key stays for Keys' Delete, as Machine's key leaves it.
+Sunde then asked for the name typed too, "more fool proof": a tool file's `confirm_name`,
+so the confirm stays one dialog for every tool and the file says which need it.
 
 ## 2026-11-27 — A project's remote, in Project settings
 

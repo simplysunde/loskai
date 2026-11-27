@@ -14,6 +14,8 @@ export interface ToolAction {
   target: TargetKind | null; // null: the machine itself
   ask: TargetKind | null; // a name typed for it, checked like a target
   confirm: string | null;
+  // And its row's name typed before it runs: what can't be undone (Delete project).
+  confirm_name?: boolean;
   // The tmux session it runs in: null Loskai's own, a name shared per target, false none.
   session: string | false | null;
   // Runs to the end by itself: sudo's password is asked for first, and its terminal closes.

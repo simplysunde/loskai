@@ -65,6 +65,13 @@ actions:                          # required — at least one, unless it has `se
     description: Restart this service.
     target: service               # optional — a button on each service in the Running list
     run: sudo systemctl restart "$1"
+  delete-project:                 # (from Git's file, shortened)
+    label: Delete project
+    description: Delete this project's folder on the machine.
+    target: project
+    confirm: Its folder goes from this machine.
+    confirm_name: true            # optional — the row's name typed before Confirm; needs `confirm` and `target`
+    run: rm -rf -- "$PROJECTS/$1"
   new:
     label: New session
     description: Start a session with this name.

@@ -56,6 +56,7 @@ export function useToolRunner(
         title={`${confirming?.run.title ?? ""} — ${machine.name}`}
         destructive
         confirmLabel={confirming?.action.label}
+        typed={(confirming?.action.confirm_name && confirming.run.target) || undefined}
         onCancel={() => {
           setConfirming(null);
           onEnd?.();

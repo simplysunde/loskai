@@ -613,7 +613,7 @@ project without one gets it added. To remove a remote, use the project's **Termi
 
 **Delete project**, at the foot of **Project settings**, deletes the project's folder on
 the machine. Its confirm says what would go with it: commits not pushed, changes not
-committed, or no remote at all. It waits while Claude or the project's session runs there;
+committed, or no remote at all. Type the project's name there to delete it. It waits while Claude or the project's session runs there;
 the project's own key stays in **Keys**.
 
 **Find the key a host takes**

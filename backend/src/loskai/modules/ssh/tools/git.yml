@@ -129,6 +129,7 @@ actions:
     automatic: true
     place: settings
     confirm: Its folder goes from this machine. What was pushed stays on its remote.
+    confirm_name: true
     run: >-
       cd "$PROJECTS" 2>/dev/null && [ -e "$1/.git" ] || { echo "No project $1 here."; exit 1; };
       t=$(printf %s "$1" | tr . _);

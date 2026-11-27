@@ -7,7 +7,8 @@ in [`HISTORY.md`](docs/project/HISTORY.md).
 
 - **Delete project**, at the foot of a project's **Project settings**, deletes its folder
   on the machine. Its confirm says first what would go with it — commits not pushed,
-  uncommitted changes, or no remote — and it won't while Claude or its session runs there.
+  uncommitted changes, or no remote — and asks for the project's name typed before it goes.
+  It won't while Claude or its session runs there.
 - **Search in Projects narrows to the projects found**: type a project's name and each
   machine that has it shows only that one, so one project can be followed across machines.
   A machine's name still shows all of its.

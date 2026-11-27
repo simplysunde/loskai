@@ -789,6 +789,18 @@ def test_unless_names_programs_whose_presence_hides_the_action():
             "go": {"label": "Go", "description": "d", "unless": ["vim"], "run": "true"}}})
 
 
+def test_confirm_name_asks_for_the_row_s_name_typed_and_needs_a_confirm_and_a_row():
+    t = tool.parse("t", {"name": "T", "description": "d", "actions": {
+        "go": {"label": "Go", "description": "d", "target": "project", "confirm": "It goes.", "confirm_name": True, "run": "true"}}})
+    assert t.actions["go"].confirm_name is True
+    assert tool.view(t)["actions"][0]["confirm_name"] is True
+    assert tool.load()["git"].actions["delete-project"].confirm_name is True
+    for bad in ({"confirm_name": True}, {"confirm_name": True, "confirm": "It goes."}, {"confirm_name": "yes", "target": "project"}):
+        with pytest.raises(tool.ToolError, match="confirm_name"):
+            tool.parse("t", {"name": "T", "description": "d", "actions": {
+                "go": {"label": "Go", "description": "d", "run": "true", **bad}}})
+
+
 def test_tmux_gives_a_project_its_own_session_where_claude_code_isnt():
     """Found wanted on a machine with git and tmux and no Claude Code: Claude's Start and
     Attach are where it has one, so tmux's are only where it hasn't."""
