@@ -1987,7 +1987,7 @@ test("a project's cog says which key it uses — its own teal like its own name 
 
 test("Delete project is at its settings' foot, and its confirm says what goes with it", async () => {
   sshSetUp();
-  facts = { ...FACTS, remotes: FACTS.remotes.filter((r) => r.path !== "projects/blog") };
+  facts = { ...FACTS, live: {}, remotes: FACTS.remotes.filter((r) => r.path !== "projects/blog") };
   renderPage("/machines/nas/tools");
   const tools = await screen.findByRole("region", { name: "Tools" });
 
@@ -2012,6 +2012,40 @@ test("Delete project is at its settings' foot, and its confirm says what goes wi
   expect(await screen.findByRole("dialog", { name: /Delete project: blog/ })).toHaveTextContent(
     "blog has no remote: nothing of it is kept anywhere else. Its folder goes from this machine.",
   );
+});
+
+test("while a session runs in a project, Delete project waits, with that session's buttons beside it", async () => {
+  sshSetUp();
+  renderPage("/machines/nas/tools");
+  const tools = await screen.findByRole("region", { name: "Tools" });
+
+  // Claude runs in site.
+  fireEvent.click(await within(tools).findByRole("button", { name: "Project settings for site" }));
+  let site = await screen.findByRole("dialog", { name: "Project settings for site" });
+  expect(within(site).getByRole("button", { name: "Delete project" })).toBeDisabled();
+  expect(site).toHaveTextContent("Claude Code runs here:");
+  expect(within(site).getByRole("button", { name: "Stop" })).toBeInTheDocument();
+  expect(within(site).queryByRole("button", { name: "Start" })).toBeNull();
+  fireEvent.click(within(site).getByRole("button", { name: "Attach" }));
+  expect(screen.queryByRole("dialog", { name: "Project settings for site" })).toBeNull();
+  expect(await screen.findByText("shell at /api/ssh/machines/nas/terminal?tool=claude&action=attach&target=site")).toBeInTheDocument();
+
+  // Nothing runs in blog.
+  fireEvent.click(await within(tools).findByRole("button", { name: "Project settings for blog" }));
+  const blog = await screen.findByRole("dialog", { name: "Project settings for blog" });
+  expect(within(blog).getByRole("button", { name: "Delete project" })).toBeEnabled();
+  expect(blog).not.toHaveTextContent("runs here");
+  cleanup();
+
+  // Without Claude Code, tmux's own session: Session and End.
+  facts = { ...FACTS, programs: ["tmux", "git"], live: { tmux: { project: ["site"] } } };
+  renderPage("/machines/nas/tools");
+  fireEvent.click(await within(await screen.findByRole("region", { name: "Tools" })).findByRole("button", { name: "Project settings for site" }));
+  site = await screen.findByRole("dialog", { name: "Project settings for site" });
+  expect(site).toHaveTextContent("tmux runs here:");
+  expect(within(site).getByRole("button", { name: "Session" })).toBeInTheDocument();
+  expect(within(site).getByRole("button", { name: "End" })).toBeInTheDocument();
+  expect(within(site).getByRole("button", { name: "Delete project" })).toBeDisabled();
 });
 
 test("a project whose remote is over HTTP: no SSH key is used, which its overrides say, the button greyed", async () => {

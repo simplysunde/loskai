@@ -5,7 +5,7 @@ import { Loader2, Settings } from "lucide-react";
 import { api, ApiError, apiMessage } from "../../lib/api";
 import { requestUnlock } from "../../lib/unlock";
 import { remoteSshHost } from "../../lib/ssh";
-import { lostWith, projectsIn, type ToolContext, type ToolStart } from "../../lib/toolRows";
+import { lostWith, projectsIn, runningIn, type ToolContext, type ToolStart } from "../../lib/toolRows";
 import { cardSettingsOf, hasCardSettings, hasKeys, rowSettingsOf, settingsActionsOf, type Tool, type TargetKind } from "../../lib/tools";
 import { TOOL_BUTTON } from "../../lib/ui";
 import { ToolAsk } from "./ToolAsk";
@@ -178,6 +178,7 @@ export function ToolSettingsDialog({
   const keyed = row?.kind === "project" && hasKeys(tool);
   const actions = settingsActionsOf(tool, row?.kind ?? null).filter((a) => !(keyed && KEY_ACTIONS.includes(a.id)) && a.id !== DELETE_ACTION);
   const remove = row ? settingsActionsOf(tool, row.kind).find((a) => a.id === DELETE_ACTION) : undefined;
+  const running = remove && row ? runningIn(ctx, row.name) : [];
   // Each in the machine's terminal, this dialog closing first; a row's on that row.
   const run: ToolStart = (r, a) => {
     onClose();
@@ -262,17 +263,35 @@ export function ToolSettingsDialog({
           </div>
         </div>
       )}
+      {/* Delete project waits on what runs in it: look first, or end it, here. */}
+      {running.map(({ tool: t, actions: buttons }) => (
+        <div key={t.id} className="mt-4 flex flex-wrap items-center gap-2 text-sm text-slate-400">
+          {t.name} runs here:
+          {buttons.map((a) => (
+            <button
+              key={a.id}
+              type="button"
+              title={a.description}
+              onClick={() => run({ tool: t.id, action: a.id, title: a.label }, a)}
+              className={TOOL_BUTTON}
+            >
+              <ActionIcon tool={t.id} action={a.id} className="h-3.5 w-3.5" /> {a.label}
+            </button>
+          ))}
+        </div>
+      ))}
       <div className="mt-5 flex items-center justify-end gap-2">
         {remove && row && (
           <button
             type="button"
+            disabled={running.length > 0}
             onClick={() =>
               run(
                 { tool: tool.id, action: remove.id, title: remove.label },
                 { ...remove, confirm: [lostWith(ctx, row.name), remove.confirm].filter(Boolean).join(" ") },
               )
             }
-            className="mr-auto rounded-lg px-2 py-1.5 text-xs text-slate-500 hover:bg-slate-800 hover:text-rose-300"
+            className="mr-auto rounded-lg px-2 py-1.5 text-xs text-slate-500 hover:bg-slate-800 hover:text-rose-300 disabled:opacity-50 disabled:hover:bg-transparent disabled:hover:text-slate-500"
           >
             {remove.label}
           </button>

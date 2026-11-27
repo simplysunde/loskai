@@ -1,6 +1,6 @@
 import { formatAgo } from "./format";
 import { tailscaleState, tailscaleStatus, type Facts, type SshStatus } from "./ssh";
-import { applies, withPrograms, type Tool, type ToolAction, type ToolRun, type TargetKind } from "./tools";
+import { applies, isOnCard, withPrograms, type Tool, type ToolAction, type ToolRun, type TargetKind } from "./tools";
 
 // What a tool's card and page list, from a machine's overview — the rows of each kind of
 // target, and a tool in a few words.
@@ -203,6 +203,14 @@ export function isAsking(t: Tool, kind: TargetKind, name: string, facts: Facts):
 }
 
 // A row whose shared session is running, as the server says: opening it attaches.
+// What runs in a project — Claude's session, tmux's own — with the buttons its row has
+// while it does (Attach and Stop; Session and End). Delete project waits until it ends.
+export function runningIn(ctx: ToolContext, name: string): { tool: Tool; actions: ToolAction[] }[] {
+  return ctx.tools
+    .filter((t) => isLive(t, "project", name, ctx.facts))
+    .map((t) => ({ tool: t, actions: t.actions.filter((a) => a.target === "project" && isOnCard(a) && a.when !== "stopped") }));
+}
+
 export function isLive(t: Tool, kind: TargetKind, name: string, facts: Facts): boolean {
   return facts.live?.[t.id]?.[kind]?.includes(name) ?? false;
 }

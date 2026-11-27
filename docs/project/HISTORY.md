@@ -15,7 +15,11 @@ upstream, so a branch never pushed isn't named), and the run deletes. It refuses
 `claude-<project>` or `project-<project>` runs, since a session would be left in a folder
 that is gone. The project's deploy key stays for Keys' Delete, as Machine's key leaves it.
 Sunde then asked for the name typed too, "more fool proof": a tool file's `confirm_name`,
-so the confirm stays one dialog for every tool and the file says which need it.
+so the confirm stays one dialog for every tool and the file says which need it. And,
+rather than the run refusing a running project after the name was typed, the dialog greys
+Delete project while the overview has a session there, with that session's own row buttons
+beside it — Sunde wanted to "see what its about before deleting". The run's refusal stays,
+for an overview read before the session started.
 
 ## 2026-11-27 — A project's remote, in Project settings
 
