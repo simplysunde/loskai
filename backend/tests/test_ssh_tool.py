@@ -27,7 +27,7 @@ def test_every_shipped_tool_is_valid():
     assert {a.id: (a.when, a.otherwise) for a in tools["claude"].actions.values() if a.when} == {
         "attach": ("running", "disabled"), "start": ("stopped", "hidden"), "stop": ("running", "hidden")}
     assert {"pull", "push", "terminal", "pull-all", "push-all", "clone", "account-key", "own-key",
-            "machine-key", "key-on-host", "label-key", "delete-key"} == set(tools["git"].actions)
+            "machine-key", "delete-project", "key-on-host", "label-key", "delete-key"} == set(tools["git"].actions)
     assert tools["git"].actions["clone"].ask == "repo"
     # The tests drop down, their answer Done or Failed, and so does making the account key —
     # Keys shows it; deleting one stays open to read.
@@ -924,7 +924,7 @@ def test_an_action_is_on_its_card_in_a_settings_dialog_or_in_keys():
     assert not any(f"actions.{x}" in message for x in "adf")
     git = tool.load()["git"].actions
     assert {a.id: (a.target, a.place) for a in git.values() if a.place != "card" or a.target == "key"} == {
-        "own-key": ("project", "settings"), "machine-key": ("project", "settings"),
+        "own-key": ("project", "settings"), "machine-key": ("project", "settings"), "delete-project": ("project", "settings"),
         "account-key": (None, "keys"), "key-on-host": (None, "keys"), "label-key": (None, "keys"), "delete-key": ("key", "card")}
 
 
@@ -1138,6 +1138,37 @@ def test_push_sets_a_new_project_s_upstream_and_says_when_there_is_no_remote(tmp
     assert run("site").returncode == 0
     none = run("lone")
     assert none.returncode == 1 and "no remote yet" in none.stdout
+
+
+@pytest.mark.skipif(not shutil.which("tmux"), reason="needs tmux")
+def test_delete_project_takes_its_folder_but_not_while_a_session_runs_in_it(tmp_path):
+    """The page's confirm has said what goes with it; the run only refuses a project that
+    something is running in, and leaves its own key to Keys."""
+    home, projects = tmp_path / "home", tmp_path / "home" / "projects"
+    for name in ("site", "my.blog", "keep"):
+        subprocess.run(["git", "init", "-q", str(projects / name)], check=True)
+    (projects / "site" / "work.txt").write_text("not committed")
+    (home / ".ssh").mkdir()
+    (home / ".ssh" / "deploy_site").write_text("")
+    # tmux on a socket of the test's own, never the one this may run inside.
+    env = {"HOME": str(home), "PATH": os.environ["PATH"], "PROJECTS": str(projects), "TMUX_TMPDIR": str(tmp_path)}
+    command = tool.load()["git"].actions["delete-project"].run
+
+    def run(project):
+        return subprocess.run(["sh", "-c", command, "loskai", project], env=env, capture_output=True, text=True, timeout=30)
+
+    subprocess.run(["tmux", "new-session", "-d", "-s", "project-my_blog", "sleep 60"], env=env, check=True)
+    try:
+        busy = run("my.blog")
+        assert busy.returncode == 1 and "Nothing deleted" in busy.stdout and (projects / "my.blog").is_dir()
+    finally:
+        subprocess.run(["tmux", "kill-session", "-t", "=project-my_blog"], env=env)
+    gone = run("site")
+    assert gone.returncode == 0, gone.stdout + gone.stderr
+    assert not (projects / "site").exists() and (projects / "keep").is_dir()
+    assert "Deleted site." in gone.stdout and "Its own key stays" in gone.stdout and (home / ".ssh" / "deploy_site").exists()
+    missing = run("site")
+    assert missing.returncode == 1 and "No project site" in missing.stdout
 
 
 def test_a_project_s_setting_needs_its_project_and_the_machine_s_none():

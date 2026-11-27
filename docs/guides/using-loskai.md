@@ -611,6 +611,11 @@ only. Empty, the card's apply; while one is set, or its own key, the cog is teal
 type an address, `git@github.com:you/project.git` or `https://…`, and click **Save**. A
 project without one gets it added. To remove a remote, use the project's **Terminal**.
 
+**Delete project**, at the foot of **Project settings**, deletes the project's folder on
+the machine. Its confirm says what would go with it: commits not pushed, changes not
+committed, or no remote at all. It waits while Claude or the project's session runs there;
+the project's own key stays in **Keys**.
+
 **Find the key a host takes**
 
 In **Keys**, each key's row has a host field and **Test**. Click into the field: it lists

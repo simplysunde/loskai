@@ -118,6 +118,24 @@ actions:
       if [ $s = 5 ]; then echo "$1 already uses the machine's key."; exit 0; fi; [ $s = 0 ] || exit $s;
       echo "$1 uses the machine's key again.";
       [ -f ~/.ssh/deploy_$1 ] && echo "Its own key stays, in Keys: Give it its own key takes it up again; Delete there when done with it."; exit 0
+  # The project's folder, from the foot of its settings. The page's confirm says what would
+  # go with it — commits not pushed, changes not committed, no remote — as the overview last
+  # read it; this refuses only while Claude or its session runs in it. Its own key stays.
+  delete-project:
+    label: Delete project
+    description: Delete this project's folder on the machine.
+    target: project
+    session: false
+    automatic: true
+    place: settings
+    confirm: Its folder goes from this machine. What was pushed stays on its remote.
+    run: >-
+      cd "$PROJECTS" 2>/dev/null && [ -e "$1/.git" ] || { echo "No project $1 here."; exit 1; };
+      t=$(printf %s "$1" | tr . _);
+      for s in "claude-$t" "project-$t"; do tmux has-session -t "=$s" 2>/dev/null &&
+      { echo "$s runs in $1: stop it first. Nothing deleted."; exit 1; }; done;
+      rm -rf -- "$1" || exit 1; echo "Deleted $1.";
+      [ -f ~/.ssh/deploy_$1 ] && echo "Its own key stays, in Keys: Delete there when done with it."; exit 0
   pull-all:
     label: Pull all
     description: Pull every project that has a remote — each only when it fast-forwards.

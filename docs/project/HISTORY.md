@@ -4,6 +4,17 @@
 
 **Read this when** you are about to reverse a decision — newest first, with the reasons.
 
+## 2026-11-27 — Delete project, warned and not refused
+
+Sunde asked for "a descrete delete project" in a project's dialog; until then removing one
+was the Terminal's `rm -rf`. It is quiet text at the foot of **Project settings**, apart
+from Cancel and Save. Refusing a project with work not pushed was offered; Sunde chose
+"warn, then delete": the confirm names what would go — no remote, commits not pushed,
+uncommitted changes — as the overview last read it (`ahead` counts only against an
+upstream, so a branch never pushed isn't named), and the run deletes. It refuses only while
+`claude-<project>` or `project-<project>` runs, since a session would be left in a folder
+that is gone. The project's deploy key stays for Keys' Delete, as Machine's key leaves it.
+
 ## 2026-11-27 — A project's remote, in Project settings
 
 Sunde wanted to set a project's git remote from the page "without cluttering the ui", by

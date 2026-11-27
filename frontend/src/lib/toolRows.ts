@@ -32,6 +32,20 @@ export function projectsIn(facts: Facts, folder: string) {
   return (facts.projects ?? []).filter((p) => p.folder === relative);
 }
 
+// What deleting a project takes with it, as the overview last read it — no remote, commits
+// not pushed, changes not committed — for its confirm; null when that is nothing.
+export function lostWith(ctx: ToolContext, name: string): string | null {
+  const project = projectsIn(ctx.facts, ctx.folder).find((p) => p.name === name);
+  if (!project) return null;
+  const remotes = ctx.facts.remotes;
+  if (remotes && !remotes.some((r) => r.path === project.path && r.module === "")) {
+    return `${name} has no remote: nothing of it is kept anywhere else.`;
+  }
+  const ahead = project.ahead ? `${project.ahead} ${project.ahead === 1 ? "commit" : "commits"} not pushed` : null;
+  const lost = [ahead, project.dirty ? "uncommitted changes" : null].filter(Boolean);
+  return lost.length ? `${name} has ${lost.join(" and ")}: they go with it.` : null;
+}
+
 // The rows of each kind a card lists, from the overview: the sessions no tool claims — a
 // session `claude-site` is the Claude Code tool's, on its project, as the server says — and
 // the projects in the machine's projects folder (`~/projects`, `~`). The Running list's

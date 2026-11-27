@@ -5,7 +5,7 @@ import { Loader2, Settings } from "lucide-react";
 import { api, ApiError, apiMessage } from "../../lib/api";
 import { requestUnlock } from "../../lib/unlock";
 import { remoteSshHost } from "../../lib/ssh";
-import { projectsIn, type ToolContext, type ToolStart } from "../../lib/toolRows";
+import { lostWith, projectsIn, type ToolContext, type ToolStart } from "../../lib/toolRows";
 import { cardSettingsOf, hasCardSettings, hasKeys, rowSettingsOf, settingsActionsOf, type Tool, type TargetKind } from "../../lib/tools";
 import { TOOL_BUTTON } from "../../lib/ui";
 import { ToolAsk } from "./ToolAsk";
@@ -176,7 +176,8 @@ export function ToolSettingsDialog({
   const formId = useId();
   // A project's own key and back are its key section's buttons, not the list's.
   const keyed = row?.kind === "project" && hasKeys(tool);
-  const actions = settingsActionsOf(tool, row?.kind ?? null).filter((a) => !(keyed && KEY_ACTIONS.includes(a.id)));
+  const actions = settingsActionsOf(tool, row?.kind ?? null).filter((a) => !(keyed && KEY_ACTIONS.includes(a.id)) && a.id !== DELETE_ACTION);
+  const remove = row ? settingsActionsOf(tool, row.kind).find((a) => a.id === DELETE_ACTION) : undefined;
   // Each in the machine's terminal, this dialog closing first; a row's on that row.
   const run: ToolStart = (r, a) => {
     onClose();
@@ -261,7 +262,21 @@ export function ToolSettingsDialog({
           </div>
         </div>
       )}
-      <div className="mt-5 flex justify-end gap-2">
+      <div className="mt-5 flex items-center justify-end gap-2">
+        {remove && row && (
+          <button
+            type="button"
+            onClick={() =>
+              run(
+                { tool: tool.id, action: remove.id, title: remove.label },
+                { ...remove, confirm: [lostWith(ctx, row.name), remove.confirm].filter(Boolean).join(" ") },
+              )
+            }
+            className="mr-auto rounded-lg px-2 py-1.5 text-xs text-slate-500 hover:bg-slate-800 hover:text-rose-300"
+          >
+            {remove.label}
+          </button>
+        )}
         <button type="button" onClick={onClose} className="rounded-lg px-3 py-1.5 text-sm text-slate-300 hover:bg-slate-800">
           Cancel
         </button>
@@ -287,6 +302,9 @@ function projectKeyOf(ctx: ToolContext, name: string): string | null {
 
 // A project's key buttons — Own key, Machine's key — kept in its key section.
 const KEY_ACTIONS = ["own-key", "machine-key"];
+
+// A project's Delete project, at its settings' foot, apart from what it sets up.
+const DELETE_ACTION = "delete-project";
 
 // Which key a project's git uses, in its overrides, in a line — and the one button that
 // changes it: its own key while it uses the machine's, back to the machine's while it has

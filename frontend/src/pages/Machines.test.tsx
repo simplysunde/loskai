@@ -179,6 +179,7 @@ const TOOLS = [
       { id: "delete-key", label: "Delete", description: "Delete it.", target: "key", ask: null, confirm: "Its file goes for good.", session: false, run: "rm" },
       { id: "own-key", label: "Own key", description: "Its own key.", target: "project", ask: null, confirm: null, session: false, place: "settings", run: "ssh-keygen" },
       { id: "machine-key", label: "Machine's key", description: "The machine's again.", target: "project", ask: null, confirm: null, session: false, place: "settings", run: "git config --unset core.sshCommand" },
+      { id: "delete-project", label: "Delete project", description: "Delete its folder.", target: "project", ask: null, confirm: "Its folder goes from this machine.", session: false, place: "settings", automatic: true, run: "rm -rf" },
     ],
     settings: [
       { id: "name", label: "Name", description: "On every commit.", value: "git-name", read: "git config --global user.name", write: "x" },
@@ -1982,6 +1983,29 @@ test("a project's cog says which key it uses — its own teal like its own name 
   expect(screen.queryByRole("dialog", { name: "Project settings for site" })).toBeNull();
   expect(await screen.findByText("shell at /api/ssh/machines/nas/terminal?tool=git&action=own-key&target=site")).toBeInTheDocument();
   expect(screen.getByRole("dialog", { name: /Own key: site — Storage box/ })).toBeInTheDocument();
+});
+
+test("Delete project is at its settings' foot, and its confirm says what goes with it", async () => {
+  sshSetUp();
+  facts = { ...FACTS, remotes: FACTS.remotes.filter((r) => r.path !== "projects/blog") };
+  renderPage("/machines/nas/tools");
+  const tools = await screen.findByRole("region", { name: "Tools" });
+
+  fireEvent.click(await within(tools).findByRole("button", { name: "Project settings for site" }));
+  const site = await screen.findByRole("dialog", { name: "Project settings for site" });
+  // Not among the Actions: apart, at the foot.
+  expect(within(site).queryByText("Actions")).toBeNull();
+  fireEvent.click(within(site).getByRole("button", { name: "Delete project" }));
+  const confirm = await screen.findByRole("dialog", { name: /Delete project: site — Storage box/ });
+  expect(confirm).toHaveTextContent("site has 2 commits not pushed and uncommitted changes: they go with it. Its folder goes from this machine.");
+  fireEvent.click(within(confirm).getByRole("button", { name: "Delete project" }));
+  expect(await screen.findByText("shell at /api/ssh/machines/nas/terminal?tool=git&action=delete-project&target=site")).toBeInTheDocument();
+
+  fireEvent.click(await within(tools).findByRole("button", { name: "Project settings for blog" }));
+  fireEvent.click(within(await screen.findByRole("dialog", { name: "Project settings for blog" })).getByRole("button", { name: "Delete project" }));
+  expect(await screen.findByRole("dialog", { name: /Delete project: blog/ })).toHaveTextContent(
+    "blog has no remote: nothing of it is kept anywhere else. Its folder goes from this machine.",
+  );
 });
 
 test("a project whose remote is over HTTP: no SSH key is used, which its overrides say, the button greyed", async () => {
