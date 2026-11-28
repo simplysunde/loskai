@@ -99,7 +99,7 @@ def _main_key() -> asyncssh.SSHKey:
 
 async def _run(
     target: Target, command: str, host_key: str | None = None, *,
-    password: str | None = None, stdin: str | None = None,
+    password: str | None = None, stdin: str | None = None, what: str = "",
 ) -> asyncssh.SSHCompletedProcess:
     """`command` on the machine, trusting only its trusted host key, logged in with the
     machine's `password` when given, else the main key (locked: 423). Not getting there is a
@@ -108,7 +108,8 @@ async def _run(
     key = None if password else _main_key()
     try:
         return await client.run(
-            target.host, target.port, target.user, host_key, command, client_key=key, password=password, stdin=stdin
+            target.host, target.port, target.user, host_key, command, client_key=key, password=password, stdin=stdin,
+            label=f"{target.id} {what}".strip(),
         )
     except Exception as exc:  # noqa: BLE001 — any failure to get there is the same answer
         raise SshError(_describe(exc, target, "password" if password else "key"), 502)
@@ -227,7 +228,7 @@ async def install(machine_id: str, password: str | None = None) -> dict:
     _main_key()  # locked → ask for your password before the machine's is used
     lines = "\n".join(await asyncio.to_thread(authorized_keys_lines, target)) + "\n"
     try:
-        result = await _run(target, logic.INSTALL_SCRIPT, password=password or None, stdin=lines)
+        result = await _run(target, logic.INSTALL_SCRIPT, password=password or None, stdin=lines, what="install")
     except SshError as exc:
         # Loskai's key no longer gets in: only the machine's password, or a hand edit, can.
         if password or not exc.detail.endswith("refused the key"):
@@ -262,7 +263,7 @@ async def uninstall(target: Target, host_key: str) -> bool:
     lines in `authorized_keys`. True when the sudo rule stayed (the lines are gone either
     way). Raises SshError: 423 the key locked meanwhile, 502 the machine can't be reached or
     refused."""
-    result = await _run(target, logic.UNINSTALL_SCRIPT, host_key)
+    result = await _run(target, logic.UNINSTALL_SCRIPT, host_key, what="uninstall")
     if result.exit_status != 0:
         raise SshError(f"Removing Loskai's key on {target.host} failed: {_last_error_line(result)}", 502)
     return "!sudo-rule" in str(result.stdout or "").splitlines()
@@ -272,7 +273,7 @@ async def test(machine_id: str) -> dict:
     """Log in with the main key, then read what runs with the status key."""
     target = require_target(machine_id)
     host_key = _require_trusted_key(target)
-    result = await _run(target, "true", host_key)
+    result = await _run(target, "true", host_key, what="test")
     if result.exit_status != 0:
         raise SshError(f"Logged in to {target.host}, but a command there failed", 502)
     # A (re)install may have put a newer status line there: the overview is asked again.
@@ -296,7 +297,11 @@ async def open_terminal(
     key = _main_key()
     try:
         conn, process = await asyncio.wait_for(
-            client.open_shell(target.host, target.port, target.user, host_key, key, cols, rows, command, password), client.TIMEOUT
+            client.open_shell(
+                target.host, target.port, target.user, host_key, key, cols, rows, command, password,
+                label=f"{target.id} terminal",
+            ),
+            client.TIMEOUT,
         )
     except Exception as exc:  # noqa: BLE001
         raise SshError(_describe(exc, target, "key"), 502)
@@ -330,7 +335,8 @@ async def _ask_status(target: Target, host_key: str, command: str, parse) -> dic
     `ok` false with `error` (and `old` for a status line older than this Loskai, so the page
     offers the reinstall) when it can't be read. Stamped `checked`."""
     try:
-        result = await client.run(target.host, target.port, target.user, host_key, command, client_key=client.status_key())
+        result = await client.run(target.host, target.port, target.user, host_key, command, client_key=client.status_key(),
+                                  label=f"{target.id} {command}")
         view = {"ok": True, **parse(str(result.stdout or ""))}
     except status.OldStatusLine:
         view = {"ok": False, "old": True, "error": "Its status line is older than this Loskai — install again"}
@@ -511,7 +517,7 @@ async def prepare(machine_id: str, details: dict, automatic: bool, password: str
         return no
     result = await _run(
         target, "sudo -n true" if password is None else "sudo -S -p '' -v",
-        stdin=None if password is None else password + "\n",
+        stdin=None if password is None else password + "\n", what="sudo check",
     )
     said = str(result.stderr or "")
     if result.exit_status == 127:
@@ -574,7 +580,7 @@ async def read_settings(machine_id: str, tool_id: str) -> dict:
     target = require_target(machine_id)
     found = await _require_usable_tool(machine_id, tool_id)
     script = tool.read_settings_script(found, _projects_folder(machine_id))
-    result = await _run(target, f"sh -c {shlex.quote(status.USER_PATH + script)}")
+    result = await _run(target, f"sh -c {shlex.quote(status.USER_PATH + script)}", what=f"{tool_id} settings")
     return tool.parse_settings(found, str(result.stdout or ""))
 
 
@@ -589,7 +595,7 @@ async def write_setting(
     target = require_target(machine_id)
     found = await _require_usable_tool(machine_id, tool_id)
     script = tool.write_setting_script(found, setting_id, value, target_name, _projects_folder(machine_id))
-    result = await _run(target, f"sh -c {shlex.quote(status.USER_PATH + script)}")
+    result = await _run(target, f"sh -c {shlex.quote(status.USER_PATH + script)}", what=f"{tool_id} setting")
     log("setting", machine_id, peer, tool=found.id, setting=setting_id, target=target_name, value=value,
         ok=result.exit_status == 0)
     if result.exit_status != 0:

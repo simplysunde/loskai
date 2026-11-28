@@ -255,6 +255,10 @@ again. No option is required: without one, Jellyfin transcodes on the CPU.
   Loskai uses no narrower `sudo` rule for this.
 - **Unlock Loskai's key** keeps asking: your password unlocks it for 15 minutes. **Settings** ›
   **SSH** › **Keep the key unlocked for** makes that longer.
+- **A machine is slow to answer:** `docker logs loskai` has a line for each command, such as
+  `SSH throne facts: connected in 0.03 s, ran in 0.24 s`. A slow **connected** is getting
+  in: the network, or the machine's SSH server and login. A slow **ran** is the machine's
+  shell starting, then the command itself.
 
 **A machine with no password**, like an LXC made by Loskai's scripts: **Install it for me**
 can't log in the first time, since root has no password and SSH refuses one for root anyway.

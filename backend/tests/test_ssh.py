@@ -2,7 +2,10 @@
 never leaves, and the config follows the machines while every line it
 doesn't own stays as written."""
 
+import asyncio
+import logging
 import os
+import re
 
 import asyncssh
 import pytest
@@ -10,6 +13,7 @@ from fastapi.testclient import TestClient
 
 from loskai import config
 from loskai.main import app
+from loskai.modules.ssh import client as ssh_client
 from loskai.shared import assign as assign_module
 from loskai.shared import auth
 from loskai.shared import instances as instances_store
@@ -238,3 +242,52 @@ def test_the_export_is_the_config_as_it_is(client, ssh_dir):
     assert r.text == _config(ssh_dir)
     assert "IdentityFile" not in r.text  # your own ssh uses your own keys
     assert r.headers["content-disposition"] == 'attachment; filename="loskai-ssh-config"'
+
+
+class _SlowConnection:
+    """Stands in for asyncssh's connection: connecting takes `connect` seconds, a command
+    `command` seconds."""
+
+    def __init__(self, connect: float, command: float):
+        self.connect, self.command = connect, command
+
+    def __await__(self):
+        return self._open().__await__()
+
+    async def _open(self):
+        await asyncio.sleep(self.connect)
+        return self
+
+    async def __aenter__(self):
+        return await self._open()
+
+    async def __aexit__(self, *exc):
+        return False
+
+    def close(self):
+        pass
+
+    async def run(self, *args, **kwargs):
+        await asyncio.sleep(self.command)
+        return asyncssh.SSHCompletedProcess()
+
+    async def create_process(self, *args, **kwargs):
+        await asyncio.sleep(self.command)
+        return object()
+
+
+async def test_each_ssh_command_logs_how_long_connecting_and_running_took(monkeypatch, caplog):
+    """Which half is slow on a machine: getting in (the network, sshd, its login) or what
+    runs (the shell starting, then the command) — never the command itself, which can carry
+    a setting's value."""
+    monkeypatch.setattr(ssh_client, "_connect", lambda *a, **k: _SlowConnection(0.05, 0.2))
+    caplog.set_level(logging.INFO, logger="loskai.modules.ssh.client")
+
+    await ssh_client.run("192.0.2.9", 22, "me", "key", "git config --global user.email secret@x", label="throne facts")
+    await ssh_client.open_shell("192.0.2.9", 22, "me", "key", None, 80, 24, label="throne terminal")
+
+    lines = [r.getMessage() for r in caplog.records]
+    ran, shell = lines
+    assert re.fullmatch(r"SSH throne facts: connected in 0\.0[5-9] s, ran in 0\.2\d s", ran), ran
+    assert re.fullmatch(r"SSH throne terminal: connected in 0\.0[5-9] s, session opened in 0\.2\d s", shell), shell
+    assert "secret" not in ran

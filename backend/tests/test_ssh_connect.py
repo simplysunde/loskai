@@ -54,7 +54,7 @@ def machine_net(monkeypatch):
     async def scan(host, port):
         return state["host_key"]
 
-    async def run(host, port, user, host_key, command, *, client_key=None, password=None, stdin=None):
+    async def run(host, port, user, host_key, command, *, client_key=None, password=None, stdin=None, label=""):
         offered = " ".join(state["host_key"].export_public_key("openssh").decode().split()[:2])
         if host_key != offered:
             raise asyncssh.HostKeyNotVerifiable("changed")
@@ -437,7 +437,7 @@ class FakeShell:
 def shell(monkeypatch, machine_net):
     opened: dict = {}
 
-    async def open_shell(host, port, user, host_key, client_key, cols, rows, command=None, first_line=None):
+    async def open_shell(host, port, user, host_key, client_key, cols, rows, command=None, first_line=None, label=""):
         opened.update(host=host, port=port, user=user, key=client_key, size=(cols, rows), command=command,
                       first_line=first_line)
         opened["shell"] = FakeShell()

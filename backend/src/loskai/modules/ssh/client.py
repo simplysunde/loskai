@@ -9,6 +9,8 @@ private key: only public halves leave this module. Editing the files is
 """
 
 import asyncio
+import logging
+import time
 from collections.abc import Callable
 from pathlib import Path
 
@@ -17,6 +19,17 @@ import asyncssh
 from ...config import settings as env
 from ...shared import store
 from . import status
+
+logger = logging.getLogger(__name__)
+
+
+def _log_timing(label: str, started: float, connected: float, then: str) -> None:
+    """How long a command took on the machine, in two halves: getting in (the network, its
+    sshd, its login) and `then` — the shell starting and what it runs. Never the command,
+    which can carry a setting's value."""
+    now = time.monotonic()
+    logger.info("SSH %s: connected in %.2f s, %s in %.2f s", label, connected - started, then, now - connected)
+
 
 KEY_TYPE = "ssh-ed25519"
 KEY_COMMENT = "loskai"
@@ -148,13 +161,18 @@ async def run(
     client_key: asyncssh.SSHKey | None = None,
     password: str | None = None,
     stdin: str | None = None,
+    label: str = "",
 ) -> asyncssh.SSHCompletedProcess:
     """Log in with exactly one credential — a key or a password — run one command, and
-    disconnect."""
+    disconnect. Its timing is logged under `label` (the machine, and what was asked)."""
+    started = time.monotonic()
     async with _connect(host, port, user, host_key, client_key, password) as conn:
-        return await asyncio.wait_for(
+        connected = time.monotonic()
+        result = await asyncio.wait_for(
             conn.run(command, input=stdin, check=False), TIMEOUT
         )
+    _log_timing(label or host, started, connected, "ran")
+    return result
 
 
 def _connect(
@@ -185,13 +203,16 @@ async def open_shell(
     host: str, port: int, user: str, host_key: str, client_key: asyncssh.SSHKey, cols: int, rows: int,
     command: str | None = None,
     first_line: str | None = None,
+    label: str = "",
 ) -> tuple[asyncssh.SSHClientConnection, asyncssh.SSHClientProcess]:
     """A login shell on a pty — or `command` on one — bytes in and out. Given `first_line`
     (sudo's password), the pty starts with echo off, so it never shows, and that line is
     sent before anything else; `command` turns echo back on once it has read it. The caller
     closes the connection, which hangs up the pty, so what runs ends with the browser's
     terminal (a tmux session excepted: it is made to outlive it)."""
+    started = time.monotonic()
     conn = await _connect(host, port, user, host_key, client_key)
+    connected = time.monotonic()
     try:
         process = await conn.create_process(
             command, term_type="xterm-256color", term_size=(cols, rows),
@@ -203,4 +224,5 @@ async def open_shell(
     except BaseException:
         conn.close()
         raise
+    _log_timing(label or host, started, connected, "session opened")
     return conn, process
