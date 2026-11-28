@@ -5,6 +5,8 @@ in [`HISTORY.md`](docs/project/HISTORY.md).
 
 ## Unreleased
 
+- **A running project has a green dot before its name**, in place of **running** after it,
+  which a long name pushed out of sight.
 - **Delete project**, at the foot of a project's **Project settings**, deletes its folder
   on the machine. Its confirm says first what would go with it — commits not pushed,
   uncommitted changes, or no remote — and asks for the project's name typed before it goes.

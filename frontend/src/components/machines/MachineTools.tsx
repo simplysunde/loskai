@@ -148,8 +148,8 @@ export function ToolCard({ tool, ctx, titled = true }: { tool: Tool; ctx: ToolCo
             {rows.map((r) => (
               <li key={r.name} className="flex flex-col gap-1 sm:contents">
                 <span title={r.title} className="min-w-0">
+                  {kind === "project" && <RunningDot live={isLive(tool, kind, r.name, ctx.facts)} />}
                   <span className="break-all font-mono">{r.name}</span>
-                  {isLive(tool, kind, r.name, ctx.facts) && <span className="ml-2 text-emerald-300">running</span>}
                   <span className="block truncate text-slate-500">{r.detail}</span>
                 </span>
                 <span className="flex flex-wrap items-center gap-1">
@@ -409,5 +409,15 @@ export function RowTools({
         .filter((t) => !isProjectTool(t))
         .map((t) => button(t.id, t.name, [t], ctx ? toolSummary(t, ctx) : "", () => onPick(t.id), <ToolIcon id={t.id} />))}
     </>
+  );
+}
+
+// A project's running mark: a green dot ahead of its name, in a space every project row
+// keeps, so the names line up and a long one never pushes it out.
+export function RunningDot({ live }: { live: boolean }) {
+  return (
+    <span className="mr-1.5 inline-flex w-1.5 shrink-0 align-middle">
+      {live && <span role="img" aria-label="running" title="Running" className="h-1.5 w-1.5 rounded-full bg-emerald-400" />}
+    </span>
   );
 }

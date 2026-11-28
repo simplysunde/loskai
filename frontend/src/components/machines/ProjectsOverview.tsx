@@ -9,7 +9,7 @@ import { rowSettingsOf, useTools, type Tool, type ToolAction, type TargetKind } 
 import { SectionPane } from "../shared/SectionPane";
 import { SectionDialog } from "./MachineDialog";
 import { MachineButton } from "./ToolDialog";
-import { RowButtons } from "./MachineTools";
+import { RowButtons, RunningDot } from "./MachineTools";
 import { ToolSettingsButton, ToolSettingsDialog } from "./ToolSettings";
 import { Overlay } from "../shared/Modal";
 import { useToolRunner } from "./useToolRunner";
@@ -319,12 +319,10 @@ export function ProjectTables({ ctx, only = "" }: { ctx: ToolContext; only?: str
           {items.map((r) => (
             <tr key={r.name} className="text-slate-400 hover:bg-slate-800/30 max-sm:py-2">
               <td className="truncate px-2.5 py-1 max-sm:basis-full max-sm:whitespace-normal">
+                {kind === "project" && <RunningDot live={here.some((t) => isLive(t, "project", r.name, ctx.facts))} />}
                 <span title={r.title ?? r.name} className="font-mono text-slate-200">
                   {r.name}
                 </span>
-                {kind === "project" && here.some((t) => isLive(t, "project", r.name, ctx.facts)) && (
-                  <span className="ml-2 text-emerald-300">running</span>
-                )}
                 {r.tag && <span className="ml-2 text-slate-500">{r.tag}</span>}
               </td>
               {r.cells.map((c, i) => {

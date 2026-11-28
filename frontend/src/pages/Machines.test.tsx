@@ -1013,7 +1013,7 @@ test("a machine's Projects: its projects with Git's and Claude's buttons, its tm
   expect(within(dialog).getByText("~/projects/")).toBeInTheDocument();
   // A project's own settings (Git's), by its buttons.
   expect(buttons("site")).toEqual(["Attach", expect.stringMatching(/^Project settings/), "Pull", "Stop"]);
-  expect(within(row("site")).getByText("running")).toBeInTheDocument();
+  expect(within(row("site")).getByRole("img", { name: "running" })).toBeInTheDocument();
   expect(within(dialog).getByRole("table", { name: "tmux sessions" })).toBeInTheDocument();
   // Git's Keys and Settings, as on its card.
   expect(within(dialog).getByRole("button", { name: "Keys" })).toBeInTheDocument();
@@ -2086,7 +2086,7 @@ test("a project lists in its machine's projects folder, says its Claude session 
   expect(rows).toHaveLength(2);
   expect(within(row).queryByRole("button", { name: "Pull" })).toBeNull();
   expect(within(gitRow).queryByRole("button", { name: "Attach" })).toBeNull();
-  expect(within(row).getByText("running")).toBeInTheDocument(); // claude-site is a tmux session
+  expect(within(row).getByRole("img", { name: "running" })).toBeInTheDocument(); // claude-site is a tmux session
   expect(row.textContent).toContain("main · 2 to push · uncommitted changes · committed");
   expect(within(row).getByTitle("Last commit: Add the header")).toHaveTextContent("site");
   expect(row.title).toBe("");
@@ -2168,8 +2168,10 @@ test("Without Claude Code, a project has a tmux session of its own: Session open
   const buttons = (name: string) => within(row(name)).getAllByRole("button").map((b) => b.textContent?.trim()).sort();
   await waitFor(() => expect(buttons("site")).toEqual(["", "End", "Pull", "Session"]));
   expect(buttons("blog")).toEqual(["", "Pull", "Session"]);
-  expect(within(row("site")).getByText("running")).toBeInTheDocument();
-  expect(within(row("blog")).queryByText("running")).toBeNull();
+  // A dot ahead of the name, not a word after it a long name pushes out.
+  expect(within(row("site")).getByRole("img", { name: "running" })).toBeInTheDocument();
+  expect(row("site").textContent).not.toContain("running");
+  expect(within(row("blog")).queryByRole("img", { name: "running" })).toBeNull();
 
   fireEvent.click(within(row("blog")).getByRole("button", { name: "Session" }));
   expect(await screen.findByText("shell at /api/ssh/machines/nas/terminal?tool=tmux&action=project-session&target=blog")).toBeInTheDocument();
@@ -2220,9 +2222,9 @@ test("Projects, from the Machines tab: each set-up machine's projects, their git
   );
   const row = (name: string) => within(nas).getByText(name).closest("tr") as HTMLElement;
   const buttons = (name: string) => within(row(name)).getAllByRole("button").map((b) => b.textContent?.trim()).sort();
-  expect(await within(nas).findByText("running")).toBeInTheDocument();
+  expect(await within(nas).findByRole("img", { name: "running" })).toBeInTheDocument();
   const cells = within(row("site")).getAllByRole("cell").map((c) => c.textContent);
-  expect(cells.slice(0, 3)).toEqual(["siterunning", "main", "2 to push, uncommitted changes"]);
+  expect(cells.slice(0, 3)).toEqual(["site", "main", "2 to push, uncommitted changes"]);
   expect(cells[3]).toMatch(/^committed \d+[mhd] ago$/);
   expect(within(row("site")).getAllByRole("cell")[3]).toHaveAttribute("title", "Last commit: Add the header");
   // No Claude yet: a dash, not an empty cell.
