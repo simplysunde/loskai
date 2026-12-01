@@ -4,6 +4,19 @@
 
 **Read this when** you are about to reverse a decision — newest first, with the reasons.
 
+## 2026-12-01 — Tailscale asked once where its service is off (status line v18)
+
+Sunde's main machine, Bazzite, was slow in Loskai, though getting in took 0.03 s: the new
+SSH timing showed its overview at 8.2 s, the same each time, where the others take 1–2 s.
+Timing its steps there found `df` and every `git status` instant and `tailscale status`
+at 2 s: Bazzite ships the command with `tailscaled` inactive, each call waits about 2 s
+before giving up, and the overview made four. Its status is now asked first, and its awk
+fails when no `BackendState` came back, so the other three are skipped — what is parsed
+stays the same (no address, no tailnet, no state). A logged-out or stopped Tailscale
+still answers its status, so it is still shown as such. Checking for the service's socket
+instead would save the last 2 s, but its path differs between systems, and a wrong one
+would hide a working Tailscale.
+
 ## 2026-11-27 — Delete project, warned and not refused
 
 Sunde asked for "a descrete delete project" in a project's dialog; until then removing one

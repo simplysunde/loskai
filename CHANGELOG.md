@@ -5,6 +5,9 @@ in [`HISTORY.md`](docs/project/HISTORY.md).
 
 ## Unreleased
 
+- **A machine with Tailscale installed but not running answers in a fraction of the time**:
+  its overview took 8 s on Bazzite, which ships Tailscale switched off. Each machine says
+  its status line is older than this Loskai; **Install again** brings the change.
 - **Loskai's log times each SSH command**: how long getting in took, and running it, per
   machine — to tell which half is slow on a machine that is.
 - **A running project has a green dot before its name**, in place of **running** after it,

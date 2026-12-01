@@ -27,7 +27,7 @@ from .logic import SUDO_RULE
 # line still answers `running`, without what came later (ports v6, guest addresses v7);
 # `facts` before v5 asks for a reinstall. v8 asks sudo without being logged, and lists a
 # Proxmox host's guests once.
-STATUS_LINE_VERSION = 17
+STATUS_LINE_VERSION = 18
 STATUS_HEAD = f"#loskai-status {STATUS_LINE_VERSION}"
 # The first line whose `facts` this Loskai reads (v6 to v8 and v10 changed nothing it
 # reads), and the first with a `#listen` section where the machine has `ss`.
@@ -165,18 +165,21 @@ _FACTS = (
     # claude.yml's Start looks for it once. By its id: a session name may have a space.
     "echo '#=asks'; tmux ls -F '#{session_id} #{session_name}' 2>/dev/null | while read -r i n; do "
     "tmux capture-pane -p -t $i 2>/dev/null | grep -q 'trust this folder' && echo $n; done; "
-    "if command -v tailscale >/dev/null; then echo '#=tailscale'; tailscale ip -4 2>/dev/null | head -n 1; "
-    # The tailnet as this machine sees it, itself first — read-only, and no root needed.
-    "echo '#=tailnet'; tailscale status 2>/dev/null | head -n 100; "
     # This machine on the tailnet: whether it is connected (its BackendState), the networks
     # it shares (`tailscale get`, which an older Tailscale lacks: none shown), and those the
     # tailnet has approved — its own `PrimaryRoutes`, the only ones with --peers=false.
-    # Its status is asked once: one awk prints `state` and `approved` from it.
-    "echo '#=tsself'; echo shared $(tailscale get advertise-routes 2>/dev/null | tr , ' '); "
+    # Its status is asked once: one awk prints `state` and `approved` from it, and fails
+    # when there was no BackendState — the service isn't running (Bazzite ships the command
+    # with it off), and every call waits about 2 s to give up, so nothing more is asked (v18).
+    "if command -v tailscale >/dev/null; then echo '#=tsself'; "
     "tailscale status --json --peers=false 2>/dev/null | awk -v s=state -v r=approved -v e= "
     "'/BackendState/&&!b{b=1;v=$2;gsub(/[^A-Za-z]/,e,v)} /PrimaryRoutes/{on=1} "
     "on{while(match($0,/[0-9a-f.:]+[/][0-9]+/)){a=a OFS substr($0,RSTART,RLENGTH);$0=substr($0,RSTART+RLENGTH)}} "
-    "on&&/null|[]]/{on=0} END{print s,v;print r a}'; fi; "
+    "on&&/null|[]]/{on=0} END{print s,v;print r a;exit !b}' && { "
+    "echo shared $(tailscale get advertise-routes 2>/dev/null | tr , ' '); "
+    "echo '#=tailscale'; tailscale ip -4 2>/dev/null | head -n 1; "
+    # The tailnet as this machine sees it, itself first — read-only, and no root needed.
+    "echo '#=tailnet'; tailscale status 2>/dev/null | head -n 100; }; fi; "
     # Whether Loskai's sudo rule is there: nothing printed where its folder can't be searched.
     f"echo '#=sudo'; if [ -x /etc/sudoers.d ]; then [ -e {SUDO_RULE} ] && echo on || echo off; fi; "
     # The git repos one and two folders into the home folder — a machine's projects folder

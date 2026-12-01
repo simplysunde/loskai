@@ -452,9 +452,28 @@ def test_the_networks_a_machine_shares_with_its_tailnet_and_which_are_approved(t
     env = {"PATH": f"{tmp_path}:{os.environ['PATH']}", "HOME": str(tmp_path), "SSH_ORIGINAL_COMMAND": "facts"}
     out = subprocess.run(["sh", "-c", status.STATUS_COMMAND], capture_output=True, text=True, env=env, timeout=30).stdout
 
-    assert status.parse_facts(out)["tailscale_self"] == {
+    facts = status.parse_facts(out)
+    assert facts["tailscale_self"] == {
         "state": "on", "shared": ["192.168.10.0/24", "10.0.0.0/24"], "approved": ["192.168.10.0/24"],
     }
+    assert facts["tailscale"] == "100.64.0.1"
+
+
+def test_tailscale_with_its_service_off_is_asked_once(tmp_path):
+    """Bazzite ships `tailscale` with its service off: each call waits about 2 s before it
+    gives up, and the four of them made a machine's overview take 8 s."""
+    calls = tmp_path / "calls"
+    (tmp_path / "tailscale").write_text(
+        f'#!/bin/sh\necho "$1" >> {calls}\necho "failed to connect to local tailscaled" >&2\nexit 1\n'
+    )
+    (tmp_path / "tailscale").chmod(0o755)
+    env = {"PATH": f"{tmp_path}:{os.environ['PATH']}", "HOME": str(tmp_path), "SSH_ORIGINAL_COMMAND": "facts"}
+    out = subprocess.run(["sh", "-c", status.STATUS_COMMAND], capture_output=True, text=True, env=env, timeout=30).stdout
+
+    assert calls.read_text().split() == ["status"]
+    facts = status.parse_facts(out)
+    assert (facts["tailscale"], facts["tailnet"]) == (None, [])
+    assert facts["tailscale_self"] == {"state": None, "shared": [], "approved": []}
 
 
 @pytest.mark.parametrize("backend,state", [
