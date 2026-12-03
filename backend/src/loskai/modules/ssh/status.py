@@ -27,7 +27,7 @@ from .logic import SUDO_RULE
 # line still answers `running`, without what came later (ports v6, guest addresses v7);
 # `facts` before v5 asks for a reinstall. v8 asks sudo without being logged, and lists a
 # Proxmox host's guests once.
-STATUS_LINE_VERSION = 18
+STATUS_LINE_VERSION = 19
 STATUS_HEAD = f"#loskai-status {STATUS_LINE_VERSION}"
 # The first line whose `facts` this Loskai reads (v6 to v8 and v10 changed nothing it
 # reads), and the first with a `#listen` section where the machine has `ss`.
@@ -171,9 +171,11 @@ _FACTS = (
     # Its status is asked once: one awk prints `state` and `approved` from it, and fails
     # when there was no BackendState — the service isn't running (Bazzite ships the command
     # with it off), and every call waits about 2 s to give up, so nothing more is asked (v18).
+    # A Tailscale too old for --peers prints no status either, but it is running: the flag
+    # refused, in its own words, counts as an answer, and the rest is asked (v19).
     "if command -v tailscale >/dev/null; then echo '#=tsself'; "
-    "tailscale status --json --peers=false 2>/dev/null | awk -v s=state -v r=approved -v e= "
-    "'/BackendState/&&!b{b=1;v=$2;gsub(/[^A-Za-z]/,e,v)} /PrimaryRoutes/{on=1} "
+    "tailscale status --json --peers=false 2>&1 | awk -v s=state -v r=approved -v e= "
+    "'/BackendState/&&!b{b=1;v=$2;gsub(/[^A-Za-z]/,e,v)} /flag provided but not defined/{b=1} /PrimaryRoutes/{on=1} "
     "on{while(match($0,/[0-9a-f.:]+[/][0-9]+/)){a=a OFS substr($0,RSTART,RLENGTH);$0=substr($0,RSTART+RLENGTH)}} "
     "on&&/null|[]]/{on=0} END{print s,v;print r a;exit !b}' && { "
     "echo shared $(tailscale get advertise-routes 2>/dev/null | tr , ' '); "

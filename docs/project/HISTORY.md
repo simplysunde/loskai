@@ -4,6 +4,18 @@
 
 **Read this when** you are about to reverse a decision — newest first, with the reasons.
 
+## 2026-12-03 — A Tailscale too old for `--peers` still counts as running (status line v19)
+
+A review of v18 found its gate too wide: "no `BackendState` came back" is also what a
+Tailscale that refuses `status --peers` gives (the flag came with the 1.4-era rewrite of
+`status`; the exact release wasn't pinned down), and v18 would then skip its address and
+tailnet and show a connected machine as Off, where v17 showed it on. The status call's
+errors now reach the same awk, and Go's own refusal, `flag provided but not defined`,
+counts as an answer: the state stays empty and the rest is asked, as before v18. Asking
+again without the flag was the other way, and would have cost a machine with the service
+off its 2 s twice. Told by the error's words, not the exit code: a current Tailscale exits
+2 on a flag it doesn't know, and one that old wasn't there to try. A machine with no `awk` is still skipped — none that runs Tailscale is known.
+
 ## 2026-12-01 — Tailscale asked once where its service is off (status line v18)
 
 Sunde's main machine, Bazzite, was slow in Loskai, though getting in took 0.03 s: the new

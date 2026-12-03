@@ -476,6 +476,25 @@ def test_tailscale_with_its_service_off_is_asked_once(tmp_path):
     assert facts["tailscale_self"] == {"state": None, "shared": [], "approved": []}
 
 
+def test_a_tailscale_too_old_for_peers_is_still_shown(tmp_path):
+    """A Tailscale without `status --peers` refuses the flag and prints no status at all, as
+    one with its service off does — but it is running: its address and tailnet are shown."""
+    (tmp_path / "tailscale").write_text(
+        "#!/bin/sh\ncase $1$3 in\n"
+        "  status--peers=false) echo 'flag provided but not defined: -peers' >&2; exit 1 ;;\n"
+        "  status) echo '100.64.0.1  old  sunde@  linux  -' ;;\n"
+        "  ip) echo 100.64.0.1 ;;\n  *) exit 1 ;;\nesac\n"
+    )
+    (tmp_path / "tailscale").chmod(0o755)
+    env = {"PATH": f"{tmp_path}:{os.environ['PATH']}", "HOME": str(tmp_path), "SSH_ORIGINAL_COMMAND": "facts"}
+    out = subprocess.run(["sh", "-c", status.STATUS_COMMAND], capture_output=True, text=True, env=env, timeout=30).stdout
+
+    facts = status.parse_facts(out)
+    assert facts["tailscale"] == "100.64.0.1"
+    assert [d["name"] for d in facts["tailnet"]] == ["old"]
+    assert facts["tailscale_self"] == {"state": None, "shared": [], "approved": []}
+
+
 @pytest.mark.parametrize("backend,state", [
     ("Running", "on"), ("Stopped", "off"), ("NeedsLogin", "login"), ("NeedsMachineAuth", "approval"),
     ("Starting", None), ("", None),
