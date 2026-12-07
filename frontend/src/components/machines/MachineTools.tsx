@@ -246,7 +246,7 @@ function TailscaleSettings({ tool, ctx }: { tool: Tool; ctx: ToolContext }) {
       {state === "on" && !self && (
         <SettingRow
           label="Share this network"
-          description="Its status line is older than this Loskai: Install again, under SSH, to see and change it"
+          description="Its status line is older than this Loskai: Install again, under General, to see and change it"
         />
       )}
       {state === "on" && self && (

@@ -55,7 +55,7 @@ function DockerHostLink() {
     ? ["/machines", "Name the Docker host on the Machines tab and set up its SSH, then add its Tailscale tool"]
     : ready
       ? [`/machines/${host.id}/tools`, "Add its Tailscale tool and Connect — its overview then shows this address"]
-      : [`/machines/${host.id}/ssh`, "Set up its SSH, then add its Tailscale tool"];
+      : [`/machines/${host.id}`, "Set up its SSH, then add its Tailscale tool"];
   return (
     <Link to={to} title={title} className="mt-1 inline-block text-xs text-teal-400 hover:text-teal-300 hover:underline">
       Tailscale on the Docker host →

@@ -3,7 +3,6 @@ import { useMutation } from "@tanstack/react-query";
 import {
   Boxes,
   HardDrive,
-  KeyRound,
   Loader2,
   ScrollText,
   SlidersHorizontal,
@@ -26,7 +25,7 @@ import { ConfirmDialog } from "../shared/ConfirmDialog";
 import { Overlay } from "../shared/Modal";
 import { SudoRuleSwitch } from "./SudoRuleSwitch";
 import { SectionPane } from "../shared/SectionPane";
-import { InlineText, SettingRow, Switch } from "../shared/SettingRow";
+import { InlineText, SettingRow } from "../shared/SettingRow";
 import { SshLog } from "../settings/SshLog";
 import type { NewMachine } from "./AddMachineModal";
 import { isMachine } from "../routing/machine";
@@ -48,14 +47,15 @@ export interface MachineState {
 
 // The dialog's sections, one after another in a single scroll, and in the side menu in
 // groups split by a line. `words` is what the search finds a section by besides its name —
-// the settings and things in it. All but the first two need the machine's SSH user.
-type SectionId = "general" | "ssh" | "tools" | "running" | "log";
+// the settings and things in it. All but the first need the machine's SSH user.
+type SectionId = "general" | "tools" | "running" | "log";
 const SECTIONS: { id: SectionId; label: string; icon: ComponentType<{ className?: string }>; group: number; words: string }[] = [
   {
     id: "general", label: "General", icon: SlidersHorizontal, group: 0,
-    words: "name hostname address ip moved routes overview system os kernel uptime memory disks updates tailscale update reboot restart shut down power off",
+    words:
+      "name hostname address ip moved routes overview system os kernel uptime memory disks updates tailscale update reboot restart shut down power off " +
+      "ssh user login port host key set up setup test turn on off remove config sudo password",
   },
-  { id: "ssh", label: "SSH", icon: KeyRound, group: 0, words: "user login port host key set up setup test turn on off remove config sudo password updates" },
   { id: "tools", label: "Tools", icon: Wrench, group: 1, words: "add install projects folder git name email" },
   { id: "running", label: "Running", icon: Boxes, group: 1, words: "containers services guests lxc vm restart stop" },
   { id: "log", label: "Log", icon: ScrollText, group: 2, words: "terminals sessions opened closed refused installs" },
@@ -65,8 +65,9 @@ const BUTTON =
   "flex items-center gap-1.5 rounded-lg border border-slate-700 px-2.5 py-1 text-xs hover:bg-slate-800";
 
 // One machine, from the cog on its row — at /machines/<id>/<category>, over the Machines tab.
-// What belongs to this machine alone: its name, address and SSH login (each saved as it is
-// edited), its SSH setup, its overview, its tools, what runs on it, and its log. What is the
+// What belongs to this machine alone: its name and address (each saved as it is edited), its
+// overview — SSH its last row, opening the one dialog with its login, setup and off — its
+// tools, what runs on it, and its log. What is the
 // same for every machine is in Settings › SSH.
 export function MachineDialog({ id, section }: { id: string; section?: string }) {
   const navigate = useNavigate();
@@ -100,14 +101,17 @@ export function MachineDialog({ id, section }: { id: string; section?: string })
   // needs the key unlocked: while it is locked, the save asks for your password (api.ts).
   const removeSsh = useMutation({
     mutationFn: (change: NewMachine) => save.mutateAsync(change),
-    onSuccess: () => setRemoving(false),
+    onSuccess: () => {
+      setRemoving(false);
+      setSetup(false);
+    },
   });
 
   const machine = routes.data?.find((r) => r.id === id && isMachine(r));
   const runner = useToolRunner(machine && { id: machine.id, name: machine.name }, ssh.data?.key ?? null);
   const close = () => navigate("/machines");
 
-  // Opened at a section (/machines/<id>/ssh): start there, once the sections are drawn — or
+  // Opened at a section (/machines/<id>/tools): start there, once the sections are drawn — or
   // at General, when it isn't one this machine or account has.
   const ready = Boolean(machine && ssh.data);
 
@@ -128,7 +132,7 @@ export function MachineDialog({ id, section }: { id: string; section?: string })
   const sshEntry = machine.subdomain ? ssh.data?.hosts[machine.subdomain] : undefined;
   const hostname = machine.subdomain ?? machine.id;
   const baseDomain = settings.data?.base_domain?.value ?? null;
-  // Reading its status failed, or its line is out of date: SSH says so, by its keys.
+  // Reading its status failed, or its line is out of date: its SSH row says so.
   const problem = trusted ? statusProblem(facts.data) : null;
   const programs = facts.data?.programs ?? [];
   const here = withPrograms(tools.data ?? [], programs).filter((t) => applies(t, programs));
@@ -149,6 +153,45 @@ export function MachineDialog({ id, section }: { id: string; section?: string })
       instance_id: machine.id,
       ...change,
     });
+
+  // SSH among the overview's rows: what it is now, and the button to its dialog — to turn it
+  // on while it is off.
+  const sshRow = (
+    <>
+      <dt className="text-slate-500">SSH</dt>
+      <dd className="flex flex-wrap items-center gap-2 text-slate-300">
+        {!sshEntry ? (
+          <span className="text-slate-500">off</span>
+        ) : !sshEntry.user ? (
+          <span className="text-slate-500">no user</span>
+        ) : !trusted ? (
+          <span className="text-amber-300">not set up</span>
+        ) : problem ? (
+          <Hint text={problem.detail} className="text-amber-300">
+            {problem.short}
+          </Hint>
+        ) : (
+          <span>
+            {sshEntry.user} · port {sshEntry.port ?? 22}
+          </span>
+        )}
+        {sshEntry?.user ? (
+          <button onClick={() => setSetup(true)} className={`${BUTTON} text-slate-200`}>
+            {!trusted ? "Set up SSH" : problem ? "Install again" : "SSH setup"}
+          </button>
+        ) : (
+          <button onClick={() => setEnabling(true)} className={`${BUTTON} text-slate-200`}>
+            {sshEntry ? "Set a user" : "Turn on SSH"}
+          </button>
+        )}
+        {sshEntry && !sshEntry.user && (
+          <button onClick={() => setRemoving(true)} className={`${BUTTON} text-slate-200`}>
+            Turn off
+          </button>
+        )}
+      </dd>
+    </>
+  );
 
   // The log is an admin's, as every log is.
   const available = SECTIONS.filter((s) => (s.group === 0 || sshEntry?.user) && (s.id !== "log" || admin));
@@ -187,80 +230,16 @@ export function MachineDialog({ id, section }: { id: string; section?: string })
           />
         </SettingRow>
       </div>
-      {/* What the machine says about itself, read with the status key. */}
-      {sshEntry?.user && (
-        <div className="mt-3">
-          {!trusted ? (
-            <NotYet onSetUp={() => setSetup(true)}>Set up SSH to see its system, memory and disks.</NotYet>
-          ) : (
-            <MachineOverview
-              facts={facts.data}
-              actions={ctx && system && <OwnButtons tool={system} ctx={ctx} />}
-              noPassword={<SudoRuleSwitch user={sshEntry.user} facts={facts.data} onRun={runner.start} />}
-              onReinstall={() => setSetup(true)}
-            />
-          )}
-        </div>
-      )}
-      </>
-    ),
-    ssh: (
-      <div>
-        {!sshEntry && (
-          <p className="py-2 text-xs text-slate-500">
-            Off — Loskai doesn't log in to this machine. Turn it on to manage it over SSH.
-          </p>
-        )}
-        {sshEntry && (
-          <SettingRow
-            label="Login"
-            description={
-              !sshEntry.user
-                ? "Your SSH config gives the user — set one here for Loskai to manage the machine."
-                : "The user Loskai logs in as, and the port its SSH server listens on."
-            }
-          >
-            <InlineText
-              label="SSH user"
-              width="w-40"
-              value={sshEntry.user ?? ""}
-              placeholder="from SSH config"
-              validate={(v) =>
-                !v
-                  ? "Turn SSH off above instead."
-                  : SSH_USER.test(v)
-                    ? null
-                    : "A login name: letters, digits, _ . - (not starting with a digit)."
-              }
-              onSave={(v) => post({ ssh: { user: v, port: sshEntry.port ?? 22 } })}
-            />
-            <InlineText
-              label="SSH port"
-              width="w-14"
-              value={String(sshEntry.port ?? 22)}
-              disabled={!sshEntry.user}
-              validate={(v) => (isValidPort(v) ? null : "A port from 1 to 65535.")}
-              onSave={(v) => post({ ssh: { user: sshEntry.user!, port: Number(v) } })}
-            />
-          </SettingRow>
-        )}
-        {sshEntry?.user && (
-          <SettingRow label="Keys" description="Its host key and Loskai's key on it. The keys git uses are in Git's Keys.">
-            {!trusted ? (
-              <span className="text-xs text-amber-300">not set up</span>
-            ) : problem ? (
-              <Hint text={problem.detail} className="text-xs text-amber-300">
-                {problem.short}
-              </Hint>
-            ) : (
-              <span className="text-xs text-emerald-300">set up</span>
-            )}
-            <button onClick={() => setSetup(true)} className={`${BUTTON} text-slate-200`}>
-              {!trusted ? "Set up SSH" : problem ? "Install again" : "SSH setup"}
-            </button>
-          </SettingRow>
-        )}
+      {/* What the machine says about itself, read with the status key — and SSH itself. */}
+      <div className="mt-3">
+        <MachineOverview
+          facts={sshEntry?.user && trusted ? facts.data : null}
+          actions={ctx && system && <OwnButtons tool={system} ctx={ctx} />}
+          noPassword={sshEntry?.user && <SudoRuleSwitch user={sshEntry.user} facts={facts.data} onRun={runner.start} />}
+          ssh={sshRow}
+        />
       </div>
+      </>
     ),
     tools: ctx ? (
       <MachineTools ctx={ctx} />
@@ -292,14 +271,6 @@ export function MachineDialog({ id, section }: { id: string; section?: string })
   // What a section's heading has on its right.
   const headingActions: Partial<Record<SectionId, ReactNode>> = {
     tools: ctx && <AddToolMenu ctx={ctx} />,
-    // On is an entry in the SSH config. Either way a dialog says what happens first.
-    ssh: (
-      <Switch
-        label="SSH"
-        checked={Boolean(sshEntry)}
-        onChange={() => (sshEntry ? setRemoving(true) : setEnabling(true))}
-      />
-    ),
   };
 
   return (
@@ -338,6 +309,54 @@ export function MachineDialog({ id, section }: { id: string; section?: string })
         />
       </SectionDialog>
 
+      {enabling && (
+        <EnableSshModal
+          name={machine.name}
+          onClose={() => setEnabling(false)}
+          onSave={async (login) => {
+            await post({ ssh: login });
+            setEnabling(false);
+          }}
+        />
+      )}
+
+      {/* Shown once the SSH config has the login: just after a save, on its refetch. */}
+      {setup && sshEntry?.user && ssh.data?.targets[machine.id] && (
+        <SshSetupModal
+          machine={{ id: machine.id, name: machine.name }}
+          user={sshEntry.user}
+          target={ssh.data.targets[machine.id]}
+          sshKey={ssh.data?.key ?? null}
+          login={
+            <SettingRow label="Login" description="The user Loskai logs in as, and the port its SSH server listens on.">
+              <InlineText
+                label="SSH user"
+                width="w-40"
+                value={sshEntry.user}
+                validate={(v) =>
+                  !v
+                    ? "Turn SSH off below instead."
+                    : SSH_USER.test(v)
+                      ? null
+                      : "A login name: letters, digits, _ . - (not starting with a digit)."
+                }
+                onSave={(v) => post({ ssh: { user: v, port: sshEntry.port ?? 22 } })}
+              />
+              <InlineText
+                label="SSH port"
+                width="w-14"
+                value={String(sshEntry.port ?? 22)}
+                validate={(v) => (isValidPort(v) ? null : "A port from 1 to 65535.")}
+                onSave={(v) => post({ ssh: { user: sshEntry.user!, port: Number(v) } })}
+              />
+            </SettingRow>
+          }
+          onTurnOff={() => setRemoving(true)}
+          onClose={() => setSetup(false)}
+        />
+      )}
+
+      {/* After the setup, which it is opened from: over it. */}
       <ConfirmDialog
         open={removing}
         title={`Turn off SSH for ${machine.name}?`}
@@ -363,28 +382,6 @@ export function MachineDialog({ id, section }: { id: string; section?: string })
           </span>
         )}
       </ConfirmDialog>
-
-      {enabling && (
-        <EnableSshModal
-          name={machine.name}
-          onClose={() => setEnabling(false)}
-          onSave={async (login) => {
-            await post({ ssh: login });
-            setEnabling(false);
-          }}
-        />
-      )}
-
-      {/* Shown once the SSH config has the login: just after a save, on its refetch. */}
-      {setup && sshEntry?.user && ssh.data?.targets[machine.id] && (
-        <SshSetupModal
-          machine={{ id: machine.id, name: machine.name }}
-          user={sshEntry.user}
-          target={ssh.data.targets[machine.id]}
-          sshKey={ssh.data?.key ?? null}
-          onClose={() => setSetup(false)}
-        />
-      )}
 
       {runner.ui}
     </>

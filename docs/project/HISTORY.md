@@ -4,6 +4,20 @@
 
 **Read this when** you are about to reverse a decision — newest first, with the reasons.
 
+## 2026-12-07 — A machine's SSH: a row and a dialog, not a section
+
+Sunde proposed moving the SSH settings out of the machine's dialog into one of their own,
+entered from the overview. The section was set once and then in the way: a screen's height
+between the overview and the tools. Half of it was a dialog already (SSH setup), so the
+login and turning it off went into that one, and the section became the overview's last
+row — last, and shown while SSH is off or not set up, because the other rows are read
+*over* it and are gone then. The row carries what the overview's own notes did (not set
+up, out of date, Install again), so those went: one place says it. **Updates without a
+password** went under Updates instead — it is about the Update button, not the
+connection. `/machines/<id>/ssh` still opens the machine, at General. Considered and left:
+an icon in the dialog's header (hides the state), and an SSH tab that opens a dialog (a
+tab that isn't a section).
+
 ## 2026-12-03 — A Tailscale too old for `--peers` still counts as running (status line v19)
 
 A review of v18 found its gate too wide: "no `BackendState` came back" is also what a

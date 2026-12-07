@@ -350,7 +350,7 @@ export function factsQuery(machineId: string, poll = true) {
 export function statusProblem(facts: Facts | undefined): { short: string; detail: string } | null {
   if (!facts) return null;
   if (!facts.ok) return { short: "can't be read", detail: `can't read its status: ${facts.error}` };
-  if (facts.outdated) return { short: "out of date", detail: "its status line is out of date: open it and Install again, under SSH" };
+  if (facts.outdated) return { short: "out of date", detail: "its status line is out of date: open it and Install again" };
   return null;
 }
 

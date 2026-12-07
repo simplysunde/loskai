@@ -450,16 +450,17 @@ test("deleting a set-up machine with the key locked asks for your password in th
 test("turning SSH off with the key locked asks for your password in the one dialog, then turns it off", async () => {
   sshSetUp();
   sshKey = { ...UNLOCKED_KEY, unlocked_until: null };
-  renderPage("/machines/nas/ssh");
+  renderPage("/machines/nas");
 
-  fireEvent.click(await screen.findByRole("switch", { name: "SSH" }));
+  await turnOffSsh();
   expect(screen.queryByLabelText("Your password")).toBeNull();
   lockedOnce("/api/machines");
   fireEvent.click(screen.getByRole("button", { name: "Turn off" }));
   await unlockInPrompt("admin-pw");
 
   await vi.waitFor(() =>
-    expect(calls.filter((c) => c.method !== "GET").map((c) => [c.method, c.path])).toEqual([
+    // The dialog it is turned off from asks the machine for its host key as it opens.
+    expect(calls.filter((c) => c.method !== "GET" && !c.path.endsWith("/scan")).map((c) => [c.method, c.path])).toEqual([
       ["POST", "/api/ssh/unlock"],
       ["POST", "/api/machines"],
     ]),
@@ -470,8 +471,8 @@ test("turning SSH off with the key locked asks for your password in the one dial
 
 test("turning SSH off when the key locked meanwhile asks for your password then", async () => {
   sshSetUp();
-  renderPage("/machines/nas/ssh");
-  fireEvent.click(await screen.findByRole("switch", { name: "SSH" }));
+  renderPage("/machines/nas");
+  await turnOffSsh();
   // Unlocked when the dialog opened: no field.
   expect(screen.queryByLabelText("Your password")).not.toBeInTheDocument();
 
@@ -568,13 +569,13 @@ test("a field that isn't valid says why and saves nothing; Escape puts it back",
   expect(calls.some((c) => c.path === "/api/machines")).toBe(false);
 });
 
-test("SSH is turned on from its heading, in a dialog that says what comes next, and the setup starts", async () => {
-  renderPage("/machines/pve/ssh");
+test("SSH is turned on from its row on General, in a dialog that says what comes next, and the setup starts", async () => {
+  renderPage("/machines/pve");
 
-  const toggle = await screen.findByRole("switch", { name: "SSH" });
-  expect(toggle).toHaveAttribute("aria-checked", "false");
+  const turnOn = await screen.findByRole("button", { name: "Turn on SSH" });
+  expect(within(category("General")).getByText("off")).toBeInTheDocument();
   expect(screen.queryByLabelText("SSH user")).toBeNull();
-  fireEvent.click(toggle);
+  fireEvent.click(turnOn);
   const dialog = screen.getByText("Turn on SSH for pve").closest("div.flex-col") as HTMLElement;
   expect(within(dialog).getByText(/trust the machine's host key/)).toBeInTheDocument();
   fireEvent.change(within(dialog).getByLabelText("SSH user"), { target: { value: "root" } });
@@ -589,10 +590,14 @@ test("SSH is turned on from its heading, in a dialog that says what comes next, 
   expect(await screen.findByText(/SSH — /)).toBeInTheDocument();
 });
 
-test("a set-up machine's login is one row, the user and the port each saving itself", async () => {
+test("a set-up machine's login is one row in its SSH dialog, the user and the port each saving itself", async () => {
   sshSetUp();
-  renderPage("/machines/nas/ssh");
+  renderPage("/machines/nas");
 
+  await screen.findByText("Debian GNU/Linux 12 (bookworm)");
+  expect(within(category("General")).getByText("loskai · port 22")).toBeInTheDocument();
+  expect(screen.queryByLabelText("SSH port")).toBeNull();
+  fireEvent.click(screen.getByRole("button", { name: "SSH setup" }));
   const port = await screen.findByLabelText("SSH port");
   expect(screen.getByLabelText("SSH user")).toHaveValue("loskai");
   fireEvent.focus(port);
@@ -608,11 +613,9 @@ test("a set-up machine's login is one row, the user and the port each saving its
 
 test("turning SSH off is confirmed first, saying what comes off the machine", async () => {
   sshSetUp();
-  renderPage("/machines/nas/ssh");
+  renderPage("/machines/nas");
 
-  const toggle = await screen.findByRole("switch", { name: "SSH" });
-  expect(toggle).toHaveAttribute("aria-checked", "true");
-  fireEvent.click(toggle);
+  await turnOffSsh();
   expect(screen.getByText(/Loskai's key and its sudo rule come off the machine/)).toBeInTheDocument();
   expect(calls.some((c) => c.path === "/api/machines")).toBe(false);
   fireEvent.click(screen.getByRole("button", { name: "Turn off" }));
@@ -728,9 +731,9 @@ test("a machine's dialog sets up its SSH from there", async () => {
   renderPage("/machines/nas/running");
 
   expect(await screen.findByText(/Set up SSH to see what runs here./)).toBeInTheDocument();
-  openCategory("SSH");
+  openCategory("General");
   expect(await screen.findByText("not set up")).toBeInTheDocument();
-  fireEvent.click(within(category("SSH")).getByRole("button", { name: "Set up SSH" }));
+  fireEvent.click(within(category("General")).getByRole("button", { name: "Set up SSH" }));
   expect(await screen.findByText("SHA256:abc")).toBeInTheDocument();
 });
 
@@ -795,13 +798,14 @@ test("a machine on the older status line is offered the reinstall for its overvi
   expect(await screen.findByText(/SSH — Storage box/)).toBeInTheDocument();
 });
 
-test("an overview from the current status line has no reinstall note", async () => {
+test("an overview from the current status line offers no reinstall", async () => {
   sshHosts = { nas: { hostname: "192.168.10.50", user: "loskai", port: 22 } };
   sshTrusted = { nas: true };
   renderPage("/machines/nas/overview");
 
   expect(await screen.findByText("Debian GNU/Linux 12 (bookworm)")).toBeInTheDocument();
-  expect(screen.queryByText((_, el) => el?.tagName === "P" && /^Its status line is older than this Loskai\./.test(el.textContent ?? ""))).toBeNull();
+  expect(within(category("General")).getByRole("button", { name: "SSH setup" })).toBeInTheDocument();
+  expect(screen.queryByRole("button", { name: "Install again" })).toBeNull();
 });
 
 test("an overview read from an older status line says so, and offers the reinstall", async () => {
@@ -811,11 +815,17 @@ test("an overview read from an older status line says so, and offers the reinsta
   renderPage("/machines/nas/overview");
 
   expect(await screen.findByText("Debian GNU/Linux 12 (bookworm)")).toBeInTheDocument();
-  const note = screen.getByText((_, el) => el?.tagName === "P" && /^Its status line is older than this Loskai\./.test(el.textContent ?? ""));
-  expect(note).toHaveClass("text-amber-300");
+  expect(within(category("General")).getByText("out of date")).toHaveClass("text-amber-300");
   fireEvent.click(within(category("General")).getByRole("button", { name: "Install again" }));
   expect(await screen.findByText(/SSH — Storage box/)).toBeInTheDocument();
 });
+
+// Turn off SSH is in the machine's SSH dialog, opened from its row on General.
+async function turnOffSsh() {
+  await screen.findByText("Debian GNU/Linux 12 (bookworm)");
+  fireEvent.click(screen.getByRole("button", { name: "SSH setup" }));
+  fireEvent.click(await screen.findByRole("button", { name: "Turn off SSH" }));
+}
 
 function sshSetUp() {
   sshHosts = { nas: { hostname: "192.168.10.50", user: "loskai", port: 22 } };
@@ -1259,7 +1269,7 @@ test("on a status line before v9, sharing has no switch, only how to see it", as
   fireEvent.click(await within(nasRow()).findByRole("button", { name: /^Tailscale/ }));
 
   expect(await screen.findByRole("switch", { name: "Connected" })).toBeChecked();
-  expect(screen.getByText(/Install again, under SSH, to see and change it/)).toBeInTheDocument();
+  expect(screen.getByText(/Install again, under General, to see and change it/)).toBeInTheDocument();
   expect(screen.queryByRole("switch", { name: "Share this network" })).not.toBeInTheDocument();
 });
 
@@ -1384,7 +1394,7 @@ for (const [why, reply, status] of [
 }
 
 for (const [why, reply, title] of [
-  ["its status line is out of date", { ...FACTS, outdated: true }, "Machine settings — its status line is out of date: open it and Install again, under SSH"],
+  ["its status line is out of date", { ...FACTS, outdated: true }, "Machine settings — its status line is out of date: open it and Install again"],
   ["its status line is too old to read", { ok: false, old: true, checked: 0, error: "Its status line is older than this Loskai — install again" }, "Machine settings — can't read its status: Its status line is older than this Loskai — install again"],
   ["it refuses the status key", { ok: false, checked: 0, error: "The machine doesn't accept the status key — install again" }, "Machine settings — can't read its status: The machine doesn't accept the status key — install again"],
 ] as const) {
@@ -1409,31 +1419,31 @@ test("a machine read from the current status line has a plain cog", async () => 
 test("inside the machine, SSH says its status line is out of date, with Install again", async () => {
   sshSetUp();
   facts = { ...FACTS, outdated: true };
-  renderPage("/machines/nas/ssh");
+  renderPage("/machines/nas");
 
   const ssh = await screen.findByText("out of date");
   expect(ssh).toHaveClass("text-amber-300");
-  expect(within(category("SSH")).queryByText("set up")).toBeNull();
-  fireEvent.click(within(category("SSH")).getByRole("button", { name: "Install again" }));
+  expect(within(category("General")).queryByText("loskai · port 22")).toBeNull();
+  fireEvent.click(within(category("General")).getByRole("button", { name: "Install again" }));
   expect(await screen.findByText(/SSH — Storage box/)).toBeInTheDocument();
 });
 
 test("inside the machine, SSH says when its status can't be read", async () => {
   sshSetUp();
   facts = { ok: false, checked: 0, error: "The machine doesn't accept the status key — install again" };
-  renderPage("/machines/nas/ssh");
+  renderPage("/machines/nas");
 
   expect(await screen.findByText("can't be read")).toHaveClass("text-amber-300");
-  expect(within(category("SSH")).getByRole("button", { name: "Install again" })).toBeInTheDocument();
+  expect(within(category("General")).getByRole("button", { name: "Install again" })).toBeInTheDocument();
 });
 
-test("inside the machine, SSH read from the current line just says set up", async () => {
+test("inside the machine, SSH read from the current line just says its login", async () => {
   sshSetUp();
-  renderPage("/machines/nas/ssh");
+  renderPage("/machines/nas");
 
-  expect(await screen.findByText("set up")).toHaveClass("text-emerald-300");
   await screen.findByText("Debian GNU/Linux 12 (bookworm)");
-  expect(within(category("SSH")).getByRole("button", { name: "SSH setup" })).toBeInTheDocument();
+  expect(screen.getByText("loskai · port 22")).toBeInTheDocument();
+  expect(await within(category("General")).findByRole("button", { name: "SSH setup" })).toBeInTheDocument();
 });
 
 test("a tool's card lists its rows, each with its buttons — not another tool's sessions", async () => {
@@ -1550,10 +1560,11 @@ test("Git's Keys: git's keys — the remotes each is for, a Test, where to add i
 
 test("the machine's SSH settings list no keys: Git's Keys is the one list, and SSH setup has Loskai's own", async () => {
   sshSetUp();
-  renderPage("/machines/nas/ssh");
-  const ssh = await screen.findByRole("region", { name: "SSH" });
-  expect(within(ssh).getByRole("button", { name: "SSH setup" })).toBeInTheDocument();
-  expect(within(ssh).queryByRole("button", { name: /Keys/ })).toBeNull();
+  renderPage("/machines/nas");
+  const general = await screen.findByRole("region", { name: "General" });
+  expect(await within(general).findByRole("button", { name: "SSH setup" })).toBeInTheDocument();
+  expect(within(general).queryByRole("button", { name: /Keys/ })).toBeNull();
+  expect(screen.queryByRole("region", { name: "SSH" })).toBeNull();
 });
 
 test("Git's Keys: a key nothing says is git's yet — ssh's own before any remote uses it — is listed apart, to Copy or Label", async () => {

@@ -6,34 +6,34 @@ import { SELF_UPDATING_REASON, tailscaleStatus, updatesItself, type Facts } from
 import { Hint } from "../shared/Hint";
 
 const UPDATES_HINT = "From the machine's own package lists, as last refreshed — nothing is fetched.";
+const GRID = "grid min-w-0 grid-cols-[7rem_1fr] items-center gap-y-1.5";
 const NO_PASSWORD_HINT = "Update runs without asking for sudo's password.";
 
 // A machine's overview: what it runs as, how full it is, what is waiting, its Tailscale
 // address — and beside it, `actions`: what is done to the machine itself (System's Update,
-// Reboot, Shut down). Under Updates, `noPassword`: the switch for Update's sudo rule. Its tmux sessions and projects are on the tools' cards. An older status
-// line has none — then the reinstall is offered.
+// Reboot, Shut down). Under Updates, `noPassword`: the switch for Update's sudo rule. Its
+// tmux sessions and projects are on the tools' cards. The last row is `ssh` — the
+// connection all of it is read over, and the way to its dialog — and the only one while
+// there is nothing read: `facts` null, SSH off or not set up yet.
 export function MachineOverview({
   facts,
   actions,
   noPassword,
-  onReinstall,
+  ssh,
 }: {
-  facts: Facts | undefined;
+  facts: Facts | undefined | null;
   actions?: ReactNode;
   noPassword?: ReactNode;
-  onReinstall: () => void;
+  // Its <dt> and <dd>.
+  ssh: ReactNode;
 }) {
-  if (!facts) return <Loader2 className="h-4 w-4 animate-spin text-slate-500" />;
-  if (!facts.ok) {
+  if (!facts?.ok) {
     return (
-      <p className="text-xs text-amber-300">
-        {facts.error}
-        {facts.old && (
-          <button onClick={onReinstall} className="ml-2 text-teal-400 hover:underline">
-            Install again
-          </button>
-        )}
-      </p>
+      <div className="space-y-3 text-sm">
+        {facts === undefined && <Loader2 className="h-4 w-4 animate-spin text-slate-500" />}
+        {facts && <p className="text-xs text-amber-300">{facts.error}</p>}
+        <dl className={GRID}>{ssh}</dl>
+      </div>
     );
   }
 
@@ -43,7 +43,7 @@ export function MachineOverview({
     <div className="space-y-3 text-sm">
       {/* The actions in the room right of the facts; on a phone, under them. */}
       <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
-      <dl className="grid min-w-0 grid-cols-[7rem_1fr] gap-y-1.5">
+      <dl className={GRID}>
         <dt className="text-slate-500">System</dt>
         <dd className="text-slate-300">
           {facts.os ?? "—"} <span className="whitespace-nowrap text-xs text-slate-500">{facts.kernel}</span>
@@ -92,6 +92,7 @@ export function MachineOverview({
             </dd>
           </>
         )}
+        {ssh}
       </dl>
       {/* A column of one width beside the facts, about as tall as they are; on a phone a row. */}
       {actions && <div className="flex shrink-0 flex-wrap gap-2 sm:flex-col sm:gap-1.5">{actions}</div>}
@@ -105,19 +106,6 @@ export function MachineOverview({
           <Usage key={d.device} label={d.mount} title={d.device} used={d.used} size={d.size} />
         ))}
       </div>
-
-      {facts.outdated && (
-        <p className="w-fit text-xs text-amber-300">
-          Its status line is{" "}
-          <Hint text="Still read as before. Installing again brings what changed since.">
-            older than this Loskai
-          </Hint>
-          .
-          <button onClick={onReinstall} className="ml-2 text-teal-400 hover:underline">
-            Install again
-          </button>
-        </p>
-      )}
     </div>
   );
 }

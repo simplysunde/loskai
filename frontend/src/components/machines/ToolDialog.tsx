@@ -143,7 +143,7 @@ export function OverviewProblem({
     <div className="flex items-center justify-between gap-4">
       <p className="text-xs text-amber-300">{error}</p>
       <Link
-        to={`/machines/${machineId}/${old ? "ssh" : "general"}`}
+        to={`/machines/${machineId}`}
         state={old ? setup : undefined}
         onClick={onClose}
         className="flex shrink-0 items-center gap-1.5 rounded-lg border border-slate-700 px-2.5 py-1 text-xs text-slate-200 hover:bg-slate-800"

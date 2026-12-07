@@ -236,7 +236,7 @@ again. No option is required: without one, Jellyfin transcodes on the CPU.
 ## A machine over SSH
 
 - **SSH setup says `Can't reach <host>:22`:** the machine is off, its SSH server isn't
-  running, or its port is another. Check the port beside the user, under **SSH** › **Login**
+  running, or its port is another. Check the port beside the user, in **SSH setup** › **Login**
   in the machine's dialog.
 - **`… refused the password`:** **Install it for me** needs the password of the user you
   gave Loskai, on that machine.

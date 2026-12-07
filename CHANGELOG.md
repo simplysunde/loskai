@@ -5,6 +5,9 @@ in [`HISTORY.md`](docs/project/HISTORY.md).
 
 ## Unreleased
 
+- **A machine's SSH is one row and one dialog**: the last row of its overview says the user
+  and port, and **SSH setup** opens the dialog with the login, the setup and **Turn off
+  SSH** — where a whole SSH section sat between the overview and the tools.
 - **Updates without a password is under Updates**, in a machine's General section — beside
   the Update it is about, where it was among the SSH settings.
 - **A machine with Tailscale installed but not running answers in a fraction of the time**:

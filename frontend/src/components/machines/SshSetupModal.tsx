@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Check, Loader2, ShieldAlert, ShieldCheck, Terminal } from "lucide-react";
 
@@ -31,18 +31,23 @@ const PRIMARY =
 // shown and trusted first, so a password only ever goes to the machine whose fingerprint
 // was accepted. Then Loskai's lines go on it — with the machine's password, used once, with
 // Loskai's own key on a machine set up before, or pasted by hand — and a test with the keys
-// proves it.
+// proves it. Above the steps, `login`: the user and port it logs in with; under them, the
+// way to turn SSH off (`onTurnOff`) — the machine's SSH, all in this one dialog.
 export function SshSetupModal({
   machine,
   user,
   target,
   sshKey,
+  login,
+  onTurnOff,
   onClose,
 }: {
   machine: { id: string; name: string };
   user: string;
   target: string; // the server's, from GET /api/ssh
   sshKey: LoskaiKey | null;
+  login?: ReactNode;
+  onTurnOff?: () => void;
   onClose: () => void;
 }) {
   const qc = useQueryClient();
@@ -112,6 +117,7 @@ export function SshSetupModal({
       <p className="text-xs text-slate-500">
         Loskai logs in as <span className="font-mono text-slate-300">{target}</span>.
       </p>
+      {login}
 
       {/* 1 — the host key */}
       <section className="mt-4">
@@ -296,6 +302,14 @@ export function SshSetupModal({
             </button>
           </div>
         </section>
+      )}
+
+      {onTurnOff && (
+        <div className="mt-5 border-t border-slate-800 pt-3">
+          <button onClick={onTurnOff} className="text-xs text-rose-400 hover:underline">
+            Turn off SSH
+          </button>
+        </div>
       )}
     </Modal>
   );

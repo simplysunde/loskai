@@ -363,7 +363,7 @@ Loskai logs in with a key of its own, as the user you give it. A `loskai` user w
 is a good choice, and root works.
 
 1. Name the machine with an **SSH user**. For a machine you already named, click its cog
-   (**Machine settings**), switch **SSH** on, type the user and click **Turn on**. The
+   (**Machine settings**), click **Turn on SSH**, type the user and click **Turn on**. The
    setup opens: **SSH —** and the machine's name.
 2. Under **Is this the machine's host key?**, compare the fingerprint with what this prints
    on the machine, and click **Trust**:
@@ -408,8 +408,7 @@ a section, and **Search** finds one by what is in it.
 
 | Section | What is there |
 |---|---|
-| **General** | **Machine name** and **Address**. Then what the machine says about itself: system, uptime, updates waiting and [**Without a password**](#updates-without-a-password), its Tailscale address, memory, disks. Beside that, **Update**, **Reboot** and **Shut down** |
-| **SSH** | A switch that turns it on or off. **Login**: the user and port. **Keys**: **SSH setup**, to run the setup again — **Install again** when its status needs it |
+| **General** | **Machine name** and **Address**. Then what the machine says about itself: system, uptime, updates waiting and [**Without a password**](#updates-without-a-password), its Tailscale address, memory, disks. Beside that, **Update**, **Reboot** and **Shut down**. The last row is **SSH**: the user and port, and **SSH setup**, which opens its dialog — the **Login**, the setup to run again, and **Turn off SSH**. It reads **Install again** when its status needs it |
 | **Tools** | A card per [tool](#tools), and **Add tool** |
 | **Running** | What runs there, with **Restart** and **Stop** |
 | **Log** | Every terminal and run on this machine. An admin's |
@@ -418,7 +417,7 @@ A field saves when you press Enter or leave it, and Escape puts it back. A value
 valid says why and saves nothing.
 
 A machine's cog turns amber when Loskai can't read its status, or reads it from a status
-line older than this Loskai; its tooltip says which. In the dialog, **Keys** under **SSH** says
+line older than this Loskai; its tooltip says which. In the dialog, **SSH** under **General** says
 **out of date** or **can't be read**: click **Install again** there, then **Install**. Loskai's
 own key does it, with no password; only if the machine refuses that key, type the machine's
 password, as in step 4 of [Set up SSH](#set-up-ssh).
@@ -670,7 +669,8 @@ projects are its tmux sessions.
 
 ### Turn SSH off, or delete a machine
 
-- **Turn SSH off.** In the machine's dialog, switch **SSH** off and click **Turn off**.
+- **Turn SSH off.** In the machine's dialog, click **SSH setup**, then **Turn off SSH**, and
+  **Turn off**.
   Loskai's access comes off the machine. The machine keeps its name.
 - **Delete it.** Click **⋮** (**More**) on its row, then **Delete machine** and **Delete**.
   Its name goes, and Loskai's access is taken off the machine first. The routes on its

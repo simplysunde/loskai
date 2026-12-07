@@ -234,7 +234,7 @@ Copy the folder, with `data/`, `stacks/` and `.env`, and start it. Then three th
    Loskai, `docker compose restart loskai`: routes that follow their container are rewritten
    as it starts. Change the others with their pencil (**Change URL**) on **Routing**.
 3. **Your machines let Loskai in only from the old address.** Run **SSH setup** again in each
-   machine's dialog, under **SSH**.
+   machine's dialog, under **General**.
 
 ---
 

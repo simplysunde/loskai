@@ -44,9 +44,9 @@ test("the Tailscale field links to the Docker host on the Machines tab, to name 
   expect(await link()).toHaveAttribute("href", "/machines");
 });
 
-test("a named Docker host opens at its SSH until that is set up, then at its tools", async () => {
+test("a named Docker host opens at its page until its SSH is set up, then at its tools", async () => {
   renderGeneral({ hostIp: "192.168.10.220", routes: [DOCKER_HOST] });
-  await vi.waitFor(async () => expect(await link()).toHaveAttribute("href", "/machines/dockerhost/ssh"));
+  await vi.waitFor(async () => expect(await link()).toHaveAttribute("href", "/machines/dockerhost"));
 });
 
 test("a set-up Docker host opens at its tools", async () => {
