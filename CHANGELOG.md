@@ -5,6 +5,8 @@ in [`HISTORY.md`](docs/project/HISTORY.md).
 
 ## Unreleased
 
+- **Updates without a password is under Updates**, in a machine's General section — beside
+  the Update it is about, where it was among the SSH settings.
 - **A machine with Tailscale installed but not running answers in a fraction of the time**:
   its overview took 8 s on Bazzite, which ships Tailscale switched off. Each machine says
   its status line is older than this Loskai; **Install again** brings the change.

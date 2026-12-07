@@ -6,18 +6,21 @@ import { SELF_UPDATING_REASON, tailscaleStatus, updatesItself, type Facts } from
 import { Hint } from "../shared/Hint";
 
 const UPDATES_HINT = "From the machine's own package lists, as last refreshed — nothing is fetched.";
+const NO_PASSWORD_HINT = "Update runs without asking for sudo's password.";
 
 // A machine's overview: what it runs as, how full it is, what is waiting, its Tailscale
 // address — and beside it, `actions`: what is done to the machine itself (System's Update,
-// Reboot, Shut down). Its tmux sessions and projects are on the tools' cards. An older status
+// Reboot, Shut down). Under Updates, `noPassword`: the switch for Update's sudo rule. Its tmux sessions and projects are on the tools' cards. An older status
 // line has none — then the reinstall is offered.
 export function MachineOverview({
   facts,
   actions,
+  noPassword,
   onReinstall,
 }: {
   facts: Facts | undefined;
   actions?: ReactNode;
+  noPassword?: ReactNode;
   onReinstall: () => void;
 }) {
   if (!facts) return <Loader2 className="h-4 w-4 animate-spin text-slate-500" />;
@@ -68,6 +71,15 @@ export function MachineOverview({
               </span>
             )}
         </dd>
+        {noPassword && (
+          <>
+            <dt />
+            <dd className="flex flex-wrap items-center gap-2 text-xs text-slate-400">
+              <Hint text={NO_PASSWORD_HINT}>Without a password</Hint>
+              {noPassword}
+            </dd>
+          </>
+        )}
         {facts.programs?.includes("tailscale") && (
           <>
             <dt className="text-slate-500">Tailscale</dt>

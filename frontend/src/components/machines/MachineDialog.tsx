@@ -196,6 +196,7 @@ export function MachineDialog({ id, section }: { id: string; section?: string })
             <MachineOverview
               facts={facts.data}
               actions={ctx && system && <OwnButtons tool={system} ctx={ctx} />}
+              noPassword={<SudoRuleSwitch user={sshEntry.user} facts={facts.data} onRun={runner.start} />}
               onReinstall={() => setSetup(true)}
             />
           )}
@@ -257,14 +258,6 @@ export function MachineDialog({ id, section }: { id: string; section?: string })
             <button onClick={() => setSetup(true)} className={`${BUTTON} text-slate-200`}>
               {!trusted ? "Set up SSH" : problem ? "Install again" : "SSH setup"}
             </button>
-          </SettingRow>
-        )}
-        {sshEntry?.user && trusted && (
-          <SettingRow
-            label="Updates without a password"
-            description="System's Update runs without asking: a sudo rule on the machine for exactly its update commands."
-          >
-            <SudoRuleSwitch user={sshEntry.user} facts={facts.data} onRun={runner.start} />
           </SettingRow>
         )}
       </div>

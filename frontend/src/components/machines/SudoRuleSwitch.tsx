@@ -4,8 +4,8 @@ import { Switch } from "../shared/SettingRow";
 import { Hint } from "../shared/Hint";
 
 // Updates without a password — Loskai's sudo rule on the machine (logic.SUDO_RULE), for
-// exactly System's update commands — as a switch: in the machine's dialog, and beside each
-// machine in Update all. Root needs none; a machine that won't show /etc/sudoers.d can't
+// exactly System's update commands — as a switch: under Updates in the machine's dialog,
+// and beside each machine in Update all. Root needs none; a machine that won't show /etc/sudoers.d can't
 // say. Either way an automatic run in the machine's terminal (`onRun`); the switch moves
 // when the overview reads the rule back.
 export function SudoRuleSwitch({
@@ -26,7 +26,7 @@ export function SudoRuleSwitch({
     return <span className="text-xs text-slate-500">{short ? "root — no sudo needed" : "not needed — it logs in as root"}</span>;
   }
   if (!facts?.ok) {
-    return short ? null : <span className="text-xs text-slate-500">needs its overview — see General</span>;
+    return null;
   }
   const on = facts.sudo_rule === "on";
   // Nothing to update without a password where the system updates itself — a rule already

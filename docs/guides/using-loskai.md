@@ -408,8 +408,8 @@ a section, and **Search** finds one by what is in it.
 
 | Section | What is there |
 |---|---|
-| **General** | **Machine name** and **Address**. Then what the machine says about itself: system, uptime, updates waiting, its Tailscale address, memory, disks. Beside that, **Update**, **Reboot** and **Shut down** |
-| **SSH** | A switch that turns it on or off. **Login**: the user and port. **Keys**: **SSH setup**, to run the setup again — **Install again** when its status needs it. **Updates without a password** |
+| **General** | **Machine name** and **Address**. Then what the machine says about itself: system, uptime, updates waiting and [**Without a password**](#updates-without-a-password), its Tailscale address, memory, disks. Beside that, **Update**, **Reboot** and **Shut down** |
+| **SSH** | A switch that turns it on or off. **Login**: the user and port. **Keys**: **SSH setup**, to run the setup again — **Install again** when its status needs it |
 | **Tools** | A card per [tool](#tools), and **Add tool** |
 | **Running** | What runs there, with **Restart** and **Stop** |
 | **Log** | Every terminal and run on this machine. An admin's |
@@ -460,7 +460,8 @@ Each asks first.
 
 ### Updates without a password
 
-1. In the machine's dialog, under **SSH**, switch **Updates without a password** on.
+1. In the machine's dialog, under **General**, switch **Without a password** on. It is below
+   **Updates**.
 2. Type the user's `sudo` password once and click **Run**. You see **Done: Update no longer
    asks for a password.**
 

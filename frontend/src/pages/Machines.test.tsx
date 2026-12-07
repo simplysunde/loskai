@@ -2485,7 +2485,7 @@ test("a machine that doesn't exist says so", async () => {
 test("updates without a password are allowed in the machine's terminal, and taken off there", async () => {
   sshSetUp();
   facts = { ...FACTS, sudo_rule: "off" };
-  renderPage("/machines/nas/ssh");
+  renderPage("/machines/nas");
 
   const toggle = await screen.findByRole("switch", { name: "Updates without a password" });
   expect(toggle).toHaveAttribute("aria-checked", "false");
@@ -2509,15 +2509,14 @@ test("an image-based system updates itself: said so, its Update greyed, no passw
   fireEvent.pointerDown(document.body);
   expect(screen.queryByText(/shell at .*action=update/)).toBeNull();
 
-  const ssh = screen.getByRole("region", { name: "SSH" });
-  expect(within(ssh).queryByRole("switch", { name: "Updates without a password" })).toBeNull();
-  expect(within(ssh).getByText("not used — it updates itself")).toBeInTheDocument();
+  expect(within(general).queryByRole("switch", { name: "Updates without a password" })).toBeNull();
+  expect(within(general).getByText("not used — it updates itself")).toBeInTheDocument();
 });
 
 test("a machine with the rule on offers to take it off", async () => {
   sshSetUp();
   facts = { ...FACTS, sudo_rule: "on" };
-  renderPage("/machines/nas/ssh");
+  renderPage("/machines/nas");
 
   const toggle = await screen.findByRole("switch", { name: "Updates without a password" });
   expect(toggle).toHaveAttribute("aria-checked", "true");
@@ -2528,7 +2527,7 @@ test("a machine with the rule on offers to take it off", async () => {
 test("a machine logged into as root needs no rule", async () => {
   sshSetUp();
   sshHosts = { nas: { hostname: "192.168.10.50", user: "root", port: 22 } };
-  renderPage("/machines/nas/ssh");
+  renderPage("/machines/nas");
 
   expect(await screen.findByText("not needed — it logs in as root")).toBeInTheDocument();
   expect(screen.queryByRole("switch", { name: "Updates without a password" })).toBeNull();
