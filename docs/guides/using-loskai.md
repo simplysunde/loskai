@@ -408,7 +408,7 @@ a section, and **Search** finds one by what is in it.
 
 | Section | What is there |
 |---|---|
-| **General** | **Machine name** and **Address**. Then what the machine says about itself: system, uptime, updates waiting and [**Without a password**](#updates-without-a-password), its Tailscale address, memory, disks. Beside that, **Update**, **Reboot** and **Shut down**. The last row is **SSH**: the user and port, and **SSH setup**, which opens its dialog — the **Login**, the setup to run again, and **Turn off SSH**. It reads **Install again** when its status needs it |
+| **General** | **Machine name** and **Address**. Then what the machine says about itself: system, uptime, updates waiting and [**Without a password**](#updates-without-a-password), its Tailscale address, memory, disks. Beside that, **Update**, **Reboot** and **Shut down**. The last row is **SSH**: the user and port, and **SSH setup**, which opens its dialog — the **SSH** switch, the **Login** and the setup to run again. It reads **Install again** when its status needs it |
 | **Tools** | A card per [tool](#tools), and **Add tool** |
 | **Running** | What runs there, with **Restart** and **Stop** |
 | **Log** | Every terminal and run on this machine. An admin's |
@@ -669,8 +669,8 @@ projects are its tmux sessions.
 
 ### Turn SSH off, or delete a machine
 
-- **Turn SSH off.** In the machine's dialog, click **SSH setup**, then **Turn off SSH**, and
-  **Turn off**.
+- **Turn SSH off.** In the machine's dialog, click **SSH setup**, switch **SSH** off and
+  click **Turn off**.
   Loskai's access comes off the machine. The machine keeps its name.
 - **Delete it.** Click **⋮** (**More**) on its row, then **Delete machine** and **Delete**.
   Its name goes, and Loskai's access is taken off the machine first. The routes on its

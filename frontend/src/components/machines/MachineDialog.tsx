@@ -335,7 +335,7 @@ export function MachineDialog({ id, section }: { id: string; section?: string })
                 value={sshEntry.user}
                 validate={(v) =>
                   !v
-                    ? "Turn SSH off below instead."
+                    ? "Turn SSH off above instead."
                     : SSH_USER.test(v)
                       ? null
                       : "A login name: letters, digits, _ . - (not starting with a digit)."

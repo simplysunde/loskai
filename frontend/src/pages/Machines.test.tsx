@@ -820,11 +820,13 @@ test("an overview read from an older status line says so, and offers the reinsta
   expect(await screen.findByText(/SSH — Storage box/)).toBeInTheDocument();
 });
 
-// Turn off SSH is in the machine's SSH dialog, opened from its row on General.
+// SSH's switch is in the machine's SSH dialog, opened from its row on General.
 async function turnOffSsh() {
   await screen.findByText("Debian GNU/Linux 12 (bookworm)");
   fireEvent.click(screen.getByRole("button", { name: "SSH setup" }));
-  fireEvent.click(await screen.findByRole("button", { name: "Turn off SSH" }));
+  const toggle = await screen.findByRole("switch", { name: "SSH" });
+  expect(toggle).toHaveAttribute("aria-checked", "true");
+  fireEvent.click(toggle);
 }
 
 function sshSetUp() {

@@ -9,6 +9,7 @@ import { YourPassword } from "../shared/YourPassword";
 import { runningCount, type Running, type LoskaiKey } from "../../lib/ssh";
 import { TabButton } from "../shared/TabButton";
 import { Modal } from "../shared/Modal";
+import { SettingRow, Switch } from "../shared/SettingRow";
 import { INPUT } from "../../lib/ui";
 
 interface Scan {
@@ -31,8 +32,8 @@ const PRIMARY =
 // shown and trusted first, so a password only ever goes to the machine whose fingerprint
 // was accepted. Then Loskai's lines go on it — with the machine's password, used once, with
 // Loskai's own key on a machine set up before, or pasted by hand — and a test with the keys
-// proves it. Above the steps, `login`: the user and port it logs in with; under them, the
-// way to turn SSH off (`onTurnOff`) — the machine's SSH, all in this one dialog.
+// proves it. Above the steps, the switch that turns SSH off (`onTurnOff`) and `login`: the
+// user and port it logs in with — the machine's SSH, all in this one dialog.
 export function SshSetupModal({
   machine,
   user,
@@ -114,9 +115,17 @@ export function SshSetupModal({
       }
       onClose={onClose}
     >
-      <p className="text-xs text-slate-500">
-        Loskai logs in as <span className="font-mono text-slate-300">{target}</span>.
-      </p>
+      {/* On, or this wouldn't be open: its switch turns it off (the caller asks first). */}
+      <SettingRow
+        label="SSH"
+        description={
+          <>
+            Loskai logs in as <span className="font-mono text-slate-300">{target}</span>.
+          </>
+        }
+      >
+        {onTurnOff && <Switch label="SSH" checked onChange={onTurnOff} />}
+      </SettingRow>
       {login}
 
       {/* 1 — the host key */}
@@ -302,14 +311,6 @@ export function SshSetupModal({
             </button>
           </div>
         </section>
-      )}
-
-      {onTurnOff && (
-        <div className="mt-5 border-t border-slate-800 pt-3">
-          <button onClick={onTurnOff} className="text-xs text-rose-400 hover:underline">
-            Turn off SSH
-          </button>
-        </div>
       )}
     </Modal>
   );
