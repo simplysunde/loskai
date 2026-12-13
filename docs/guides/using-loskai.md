@@ -459,8 +459,8 @@ Each asks first.
 
 ### Updates without a password
 
-1. In the machine's dialog, under **General**, switch **Without a password** on. It is below
-   **Updates**.
+1. In the machine's dialog, under **General**, switch **Without a password** on. It is on
+   the **Updates** line.
 2. Type the user's `sudo` password once and click **Run**. You see **Done: Update no longer
    asks for a password.**
 

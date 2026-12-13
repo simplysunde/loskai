@@ -11,7 +11,7 @@ const NO_PASSWORD_HINT = "Update runs without asking for sudo's password.";
 
 // A machine's overview: what it runs as, how full it is, what is waiting, its Tailscale
 // address — and beside it, `actions`: what is done to the machine itself (System's Update,
-// Reboot, Shut down). Under Updates, `noPassword`: the switch for Update's sudo rule. Its
+// Reboot, Shut down). Beside Updates, `noPassword`: the switch for Update's sudo rule. Its
 // tmux sessions and projects are on the tools' cards. The last row is `ssh` — the
 // connection all of it is read over, and the way to its dialog — and the only one while
 // there is nothing read: `facts` null, SSH off or not set up yet.
@@ -53,7 +53,7 @@ export function MachineOverview({
         <dt className="text-slate-500">
           <Hint text={UPDATES_HINT}>Updates</Hint>
         </dt>
-        <dd className="text-slate-300">
+        <dd className="flex flex-wrap items-center gap-x-4 gap-y-1 text-slate-300">
           {!updates ? (
               "—"
             ) : updatesItself(facts) ? (
@@ -70,16 +70,14 @@ export function MachineOverview({
                 {updates.count} waiting <span className="text-xs text-slate-500">({updates.manager})</span>
               </span>
             )}
-        </dd>
-        {noPassword && (
-          <>
-            <dt />
-            <dd className="flex flex-wrap items-center gap-2 text-xs text-slate-400">
+          {/* On the same line, at its end; under it where there is no room. */}
+          {noPassword && (
+            <span className="flex items-center gap-2 text-xs text-slate-500">
               <Hint text={NO_PASSWORD_HINT}>Without a password</Hint>
               {noPassword}
-            </dd>
-          </>
-        )}
+            </span>
+          )}
+        </dd>
         {facts.programs?.includes("tailscale") && (
           <>
             <dt className="text-slate-500">Tailscale</dt>
