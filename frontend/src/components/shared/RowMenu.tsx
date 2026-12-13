@@ -1,10 +1,11 @@
 import { Fragment, useEffect, useRef, useState } from "react";
-import { MoreHorizontal } from "lucide-react";
+import { ExternalLink, MoreHorizontal } from "lucide-react";
 
 export interface RowMenuItem {
   label: string;
   icon: React.ReactNode;
-  onClick: () => void;
+  onClick?: () => void;
+  href?: string; // a page elsewhere, opened in a new tab — in place of onClick
   danger?: boolean;
   hint?: string; // a muted second part, after the label
   title?: string; // a tooltip, for what the label leaves out
@@ -87,12 +88,27 @@ export function RowMenu({
             {items.map((item) => (
               <Fragment key={item.label}>
               {item.divider && <div role="separator" className="my-1 border-t border-slate-800" />}
+              {item.href ? (
+                <a
+                  role="menuitem"
+                  href={item.href}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  title={item.title}
+                  onClick={() => setAt(null)}
+                  className="flex w-full items-center gap-2 px-3 py-1.5 text-left text-xs text-slate-200 hover:bg-slate-800"
+                >
+                  {item.icon}
+                  {item.label}
+                  <ExternalLink className="ml-auto h-3 w-3 shrink-0 pl-0.5 text-slate-500" />
+                </a>
+              ) : (
               <button
                 role="menuitem"
                 title={item.title}
                 onClick={() => {
                   setAt(null);
-                  item.onClick();
+                  item.onClick?.();
                 }}
                 className={`flex w-full items-center gap-2 px-3 py-1.5 text-left text-xs ${
                   item.danger
@@ -104,6 +120,7 @@ export function RowMenu({
                 {item.label}
                 {item.hint && <span className="ml-auto pl-4 text-slate-500">{item.hint}</span>}
               </button>
+              )}
               </Fragment>
             ))}
           </div>

@@ -38,6 +38,14 @@ const APP_FIELDS: FieldDef[] = [
       { value: "legacy", label: "Legacy" },
     ],
   },
+  {
+    key: "support_link",
+    label: "Support link",
+    options: [
+      { value: "shown", label: "Shown in the account menu" },
+      { value: "hidden", label: "Hidden" },
+    ],
+  },
 ];
 
 // Where the Tailscale address comes from: Tailscale on the Docker host, which Loskai installs

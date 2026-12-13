@@ -4,6 +4,7 @@ import {
   ChevronsUpDown,
   CircleUser,
   Container,
+  Heart,
   KeyRound,
   LayoutDashboard,
   LogIn,
@@ -29,6 +30,9 @@ import { navDots } from "../../lib/navDots";
 import { useHealth, type ModuleState } from "../../lib/useHealth";
 import { getTheme, setTheme, type Theme } from "../../lib/theme";
 import { UnlockPrompt } from "./UnlockPrompt";
+
+// Where Support Loskai goes: Ko-fi, the project's only donation link.
+const KOFI = "https://ko-fi.com/simplysunde";
 
 // `public: true` marks a tab a logged-out visitor is meant to see. It is also what
 // scripts/check-docs.sh subtracts before comparing this list to CLAUDE.md's admin tabs —
@@ -249,6 +253,10 @@ export function Layout() {
                 )
               }
               items={[
+                // Settings › General can hide it, for every account.
+                ...(dash?.support_link === "shown"
+                  ? [{ label: "Support Loskai", icon: <Heart className="h-3.5 w-3.5" />, href: KOFI, title: "tip()  # no strings attached" }]
+                  : []),
                 { label: "Change password", icon: <KeyRound className="h-3.5 w-3.5" />, onClick: () => setChangingPassword(true) },
                 { label: "Log out", icon: <LogOut className="h-3.5 w-3.5" />, onClick: () => void logout(), title: "Signs you out on every device" },
               ]}

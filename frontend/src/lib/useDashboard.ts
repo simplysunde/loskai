@@ -14,10 +14,12 @@ export interface DashboardView {
   certificate_tab: CertificateTab;
   // The whole Loskai's look (backend `ui_look`), applied by useLook.
   ui_look: Look;
+  // Whether the account menu has Support Loskai (backend `support_link`, Settings › General).
+  support_link: "shown" | "hidden";
 }
 
 // /api/dashboard is the only payload a logged-out visitor can read, so it carries both
-// the launcher cards and the shell's public config (the Certificate link, the look). Two components share
+// the launcher cards and the shell's public config (the Certificate link, the look, the support link). Two components share
 // the ["dashboard"] key — the page and the sidebar — so the type lives here (same
 // reasoning as SettingsView in ./settings).
 export function useDashboard() {

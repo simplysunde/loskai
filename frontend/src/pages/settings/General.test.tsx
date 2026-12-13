@@ -1,4 +1,4 @@
-import { screen } from "@testing-library/react";
+import { fireEvent, screen, waitFor } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 import { afterEach, expect, test, vi } from "vitest";
 
@@ -58,4 +58,18 @@ test("without the Docker host's LAN IP there is nothing to link to", async () =>
   renderGeneral({});
   await screen.findByText("Docker Host Tailscale IP");
   expect(screen.queryByRole("link", { name: /Tailscale on the Docker host/ })).not.toBeInTheDocument();
+});
+
+test("the support link is shown until Hidden is picked, which saves it", async () => {
+  renderGeneral({});
+  const select = await screen.findByLabelText("Support link");
+  expect(select).toHaveValue("shown");
+
+  fireEvent.change(select, { target: { value: "hidden" } });
+  await waitFor(() =>
+    expect(vi.mocked(fetch).mock.calls).toContainEqual([
+      "/api/settings",
+      expect.objectContaining({ method: "PUT", body: JSON.stringify({ support_link: "hidden" }) }),
+    ]),
+  );
 });

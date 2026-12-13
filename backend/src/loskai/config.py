@@ -71,6 +71,9 @@ class Settings(BaseSettings):
     # palette, fonts and motion) or "legacy" (the original slate and teal). Unset means simplysunde.
     # Light or dark stays each browser's.
     ui_look: str | None = None
+    # Whether the account menu has the Support Loskai link (Ko-fi): "shown" or "hidden", for
+    # every account. Unset means shown.
+    support_link: str | None = None
 
     # --- Env-only settings (never written to settings.json) ---
     # Drives the compose bind mount, so it lives in the compose/env only. The default is

@@ -1,5 +1,6 @@
 """Tier-1: settings priority chain (env > stored > unset) + answer-IP derivation."""
 
+import json
 import pathlib
 import re
 
@@ -273,6 +274,29 @@ def test_the_look_refuses_one_it_doesnt_have():
 def test_the_look_falls_back_when_env_is_a_typo(monkeypatch):
     monkeypatch.setattr(config.settings, "ui_look", "basik")
     assert settings_store.choice("ui_look") == "simplysunde"
+
+
+# --- The support link ---
+
+
+def test_the_support_link_shows_until_hidden():
+    assert settings_store.choice("support_link") == "shown"
+
+
+def test_the_support_link_hidden_stays_hidden():
+    settings_store.update({"support_link": "hidden"})
+    assert settings_store.choice("support_link") == "hidden"
+    assert json.loads((pathlib.Path(config.settings.data_dir) / "settings.json").read_text())["support_link"] == "hidden"
+
+
+def test_the_support_link_refuses_a_value_it_doesnt_have():
+    with pytest.raises(ValueError, match="The support link must be one of"):
+        settings_store.update({"support_link": "off"})
+
+
+def test_the_support_link_hidden_by_env(monkeypatch):
+    monkeypatch.setattr(config.settings, "support_link", "hidden")
+    assert settings_store.choice("support_link") == "hidden"
 
 
 def test_the_ssh_unlock_lasts_15_minutes_unless_set():

@@ -41,6 +41,7 @@ CONFIGURABLE_KEYS = [
     "ssh_ask_password",
     "session_idle_minutes",
     "ui_look",
+    "support_link",
 ]
 # Rendered as password inputs in the UI (value still returned over the auth-gated API).
 SECRET_KEYS = {"adguard_password"}
@@ -94,6 +95,11 @@ SESSION_IDLE_DEFAULT = "120"
 UI_LOOK_CHOICES = ("simplysunde", "legacy")
 UI_LOOK_DEFAULT = "simplysunde"
 
+# Whether the account menu has the Support Loskai link — to Ko-fi, the project's only
+# donation link — for every account. An admin's choice; shown until hidden.
+SUPPORT_LINK_CHOICES = ("shown", "hidden")
+SUPPORT_LINK_DEFAULT = "shown"
+
 # The settings that are one of a few choices: the choices, the default, and what a value
 # outside them is told (`_validate`). The env layer isn't validated, so `choice` reads a
 # value outside them as the default.
@@ -109,6 +115,7 @@ _CHOICES = {
         SESSION_IDLE_CHOICES, SESSION_IDLE_DEFAULT, "How long a session lasts idle must be one of {} minutes",
     ),
     "ui_look": (UI_LOOK_CHOICES, UI_LOOK_DEFAULT, "The look must be one of {}"),
+    "support_link": (SUPPORT_LINK_CHOICES, SUPPORT_LINK_DEFAULT, "The support link must be one of {}"),
 }
 
 # Recipe sources are the one configurable value that is a list rather than a string: a

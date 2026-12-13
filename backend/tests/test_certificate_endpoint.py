@@ -95,3 +95,13 @@ def test_dashboard_carries_the_look_to_anyone():
         assert client.get("/api/dashboard").json()["ui_look"] == "simplysunde"
         settings_store.update({"ui_look": "legacy"})
         assert client.get("/api/dashboard").json()["ui_look"] == "legacy"
+
+
+def test_dashboard_says_whether_the_support_link_shows():
+    """The account menu reads it from the shell's payload: shown until an admin hides it."""
+    from loskai.shared import settings as settings_store
+
+    with TestClient(app) as client:
+        assert client.get("/api/dashboard").json()["support_link"] == "shown"
+        settings_store.update({"support_link": "hidden"})
+        assert client.get("/api/dashboard").json()["support_link"] == "hidden"

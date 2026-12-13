@@ -8,7 +8,7 @@ import { json } from "./test/render";
 
 const DEFAULTS: Record<string, unknown> = {
   "/api/auth/status": { authed: true, needs_setup: false, user: { username: "admin", level: 4, tabs: ["routing", "docker", "machines"] } },
-  "/api/dashboard": { services: [], certificate_tab: "public" },
+  "/api/dashboard": { services: [], certificate_tab: "public", support_link: "shown" },
   "/api/caddy/root-certificate": {
     pem: "-----BEGIN CERTIFICATE-----\nx\n-----END CERTIFICATE-----\n",
     common_name: "Caddy Local Authority",
@@ -216,6 +216,24 @@ test("Log out is in the menu on your name, and lands on the Dashboard", async ()
   expect(vi.mocked(fetch).mock.calls.some(([path]) => path === "/api/logout")).toBe(true);
 });
 
+test("Support Loskai is in the menu on your name, and opens Ko-fi in a new tab", async () => {
+  renderAt("/");
+  fireEvent.click(await screen.findByTitle("Your account"));
+
+  const support = screen.getByRole("menuitem", { name: "Support Loskai" });
+  expect(support).toHaveAttribute("href", "https://ko-fi.com/simplysunde");
+  expect(support).toHaveAttribute("target", "_blank");
+  expect(support).toHaveAttribute("rel", "noopener noreferrer");
+});
+
+test("hidden in Settings, the menu has no Support Loskai", async () => {
+  RESPONSES["/api/dashboard"] = { services: [], certificate_tab: "public", support_link: "hidden" };
+  renderAt("/");
+  fireEvent.click(await screen.findByTitle("Your account"));
+
+  expect(screen.getAllByRole("menuitem").map((i) => i.textContent)).toEqual(["Change password", "Log out"]);
+});
+
 test("a logout that fails says so, and stays", async () => {
   const assign = vi.fn();
   vi.stubGlobal("location", { ...window.location, assign, pathname: "/" });
@@ -238,7 +256,7 @@ test("your name in the sidebar opens a menu: change your password, or log out", 
   fireEvent.click(await screen.findByTitle("Your account"));
 
   expect(screen.getByText("Level 4 — Settings")).toBeInTheDocument();
-  expect(screen.getAllByRole("menuitem").map((i) => i.textContent)).toEqual(["Change password", "Log out"]);
+  expect(screen.getAllByRole("menuitem").map((i) => i.textContent)).toEqual(["Support Loskai", "Change password", "Log out"]);
   fireEvent.click(screen.getByRole("menuitem", { name: "Change password" }));
 
   fireEvent.change(screen.getByLabelText("Current password"), { target: { value: "old-password" } });

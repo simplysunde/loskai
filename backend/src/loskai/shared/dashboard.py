@@ -8,6 +8,8 @@ Certificate link before anyone has logged in, and this is the one public payload
 whole app already reads. It is a nav-visibility mode, not an access grant — the cert
 endpoint itself is public in every mode (see `modules/caddy/router.root_certificate`).
 And `ui_look`, for the same reason: the login page and the Dashboard wear the look too.
+And `support_link`, whether the account menu has the Ko-fi link: the menu is every
+account's, while the settings are an admin's to read.
 """
 
 from fastapi import APIRouter
@@ -73,4 +75,5 @@ def dashboard() -> dict:
         "services": cards,
         "certificate_tab": settings_store.certificate_tab(),
         "ui_look": settings_store.choice("ui_look"),
+        "support_link": settings_store.choice("support_link"),
     }

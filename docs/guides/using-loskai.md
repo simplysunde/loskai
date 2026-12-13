@@ -59,9 +59,11 @@ Loskai keeps one admin: the last one can't be removed or lowered.
 
 ### Change your password, or log out
 
-Your name at the bottom of the sidebar opens a menu: your level, **Change password** and
-**Log out**.
+Your name at the bottom of the sidebar opens a menu: your level, **Support Loskai**,
+**Change password** and **Log out**.
 
+- **Support Loskai** opens the project's Ko-fi page in a new tab. An admin hides it for
+  everyone in **Settings** › **General** › **Support link**.
 - **Change password** asks for the current one and the new one twice. You see **Changed.
   Your other devices are signed out.**
 - **Log out** signs you out on every device and shows the Dashboard. **Log in** is where
