@@ -4,6 +4,7 @@
 
 [![Version](https://img.shields.io/github/v/tag/simplysunde/loskai?label=version&sort=semver)](CHANGELOG.md)
 [![License](https://img.shields.io/github/license/simplysunde/loskai)](LICENSE)
+[![Ko-fi](https://img.shields.io/badge/Support-Ko--fi-FF5E5B?logo=kofi)](https://ko-fi.com/simplysunde)
 
 A web control panel for your homelab, run as one Docker container. It sits beside the tools
 you already use, Docker, Caddy, AdGuard and SSH, and drives them for you.
