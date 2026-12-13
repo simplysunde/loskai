@@ -408,7 +408,7 @@ a section, and **Search** finds one by what is in it.
 
 | Section | What is there |
 |---|---|
-| **General** | **Machine name** and **Address**. Then what the machine says about itself: system, uptime, updates waiting and [**Without a password**](#updates-without-a-password), its Tailscale address, memory, disks. Beside that, **Update**, **Reboot** and **Shut down**. The last row is **SSH**: the user and port, and **SSH setup**, which opens its dialog — the **SSH** switch, the **Login** and the setup to run again. It reads **Install again** when its status needs it |
+| **General** | **Machine name** and **Address**. Then what the machine says about itself: system, uptime, updates waiting and [**No sudo password**](#updates-without-a-password), its Tailscale address, memory, disks. Beside that, **Update**, **Reboot** and **Shut down**. The last row is **SSH**: the user and port, and **SSH setup**, which opens its dialog — the **SSH** switch, the **Login** and the setup to run again. It reads **Install again** when its status needs it |
 | **Tools** | A card per [tool](#tools), and **Add tool** |
 | **Running** | What runs there, with **Restart** and **Stop** |
 | **Log** | Every terminal and run on this machine. An admin's |
@@ -459,7 +459,7 @@ Each asks first.
 
 ### Updates without a password
 
-1. In the machine's dialog, under **General**, switch **Without a password** on. It is on
+1. In the machine's dialog, under **General**, switch **No sudo password** on. It is on
    the **Updates** line.
 2. Type the user's `sudo` password once and click **Run**. You see **Done: Update no longer
    asks for a password.**
@@ -474,7 +474,7 @@ switch.
 **Update all** is above the machines once one has SSH set up.
 
 1. Click **Update all**. Each machine says how many updates wait, and has its own
-   **Update** and its **Passwordless sudo** switch, which is
+   **Update** and its **No sudo password** switch, which is
    [Updates without a password](#updates-without-a-password).
 2. Click **Update all**. The machines update one after another, each asking for its `sudo`
    password where it needs one.

@@ -4,10 +4,10 @@ import { Loader2 } from "lucide-react";
 import { formatBytes, formatUptime } from "../../lib/format";
 import { SELF_UPDATING_REASON, tailscaleStatus, updatesItself, type Facts } from "../../lib/ssh";
 import { Hint } from "../shared/Hint";
+import { SudoRuleLabel } from "./SudoRuleSwitch";
 
 const UPDATES_HINT = "From the machine's own package lists, as last refreshed — nothing is fetched.";
 const GRID = "grid min-w-0 grid-cols-[7rem_1fr] items-center gap-y-1.5";
-const NO_PASSWORD_HINT = "Update runs without asking for sudo's password.";
 
 // A machine's overview: what it runs as, how full it is, what is waiting, its Tailscale
 // address — and beside it, `actions`: what is done to the machine itself (System's Update,
@@ -73,7 +73,7 @@ export function MachineOverview({
           {/* On the same line, at its end; under it where there is no room. */}
           {noPassword && (
             <span className="flex items-center gap-2 text-xs text-slate-500">
-              <Hint text={NO_PASSWORD_HINT}>Without a password</Hint>
+              <SudoRuleLabel />
               {noPassword}
             </span>
           )}

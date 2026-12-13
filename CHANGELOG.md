@@ -5,6 +5,8 @@ in [`HISTORY.md`](docs/project/HISTORY.md).
 
 ## Unreleased
 
+- **Updates without a password is called No sudo password**, beside a machine's Updates and
+  in **Update all** alike — one name, where it had two.
 - **A machine's SSH is one row and one dialog**: the last row of its overview says the user
   and port, and **SSH setup** opens the dialog with its switch, the login and the setup
   — where a whole SSH section sat between the overview and the tools.

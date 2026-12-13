@@ -4,9 +4,9 @@ import { Download, Loader2 } from "lucide-react";
 import { SELF_UPDATING_REASON, updatesItself, useFacts, useSsh } from "../../lib/ssh";
 import { commandFor, MACHINE_TOOL, useTools } from "../../lib/tools";
 import { Modal } from "../shared/Modal";
-import { SudoRuleSwitch } from "./SudoRuleSwitch";
+import { SudoRuleLabel, SudoRuleSwitch } from "./SudoRuleSwitch";
 import { useToolRunner } from "./useToolRunner";
-import { Hint, ReasonButton } from "../shared/Hint";
+import { ReasonButton } from "../shared/Hint";
 
 type Machine = { id: string; name: string; subdomain?: string | null };
 
@@ -137,9 +137,7 @@ function MachineUpdate({
             {/* Root's note says it alone. */}
             {user !== "root" && (
               <span className="max-sm:hidden">
-                <Hint text="Passwordless sudo, for exactly the update commands — on, Update runs without asking for sudo's password">
-                  Passwordless sudo
-                </Hint>
+                <SudoRuleLabel />
               </span>
             )}
             <SudoRuleSwitch user={user} facts={machineFacts} onRun={runner.start} disabled={busy} short />

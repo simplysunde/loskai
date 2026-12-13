@@ -8,6 +8,15 @@ import { Hint } from "../shared/Hint";
 // and beside each machine in Update all. Root needs none; a machine that won't show /etc/sudoers.d can't
 // say. Either way an automatic run in the machine's terminal (`onRun`); the switch moves
 // when the overview reads the rule back.
+// Its name beside it, short, and what it does on a hover — the same in both places.
+export function SudoRuleLabel() {
+  return (
+    <Hint text="On: Update runs without asking for sudo's password. Only the update commands are allowed, nothing else.">
+      No sudo password
+    </Hint>
+  );
+}
+
 export function SudoRuleSwitch({
   user,
   facts,
