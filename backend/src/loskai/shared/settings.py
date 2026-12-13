@@ -95,7 +95,7 @@ SESSION_IDLE_DEFAULT = "120"
 UI_LOOK_CHOICES = ("simplysunde", "legacy")
 UI_LOOK_DEFAULT = "simplysunde"
 
-# Whether the account menu has the Support Loskai link — to Ko-fi, the project's only
+# Whether the sidebar has the Support Loskai link — to Ko-fi, the project's only
 # donation link — for every account. An admin's choice; shown until hidden.
 SUPPORT_LINK_CHOICES = ("shown", "hidden")
 SUPPORT_LINK_DEFAULT = "shown"

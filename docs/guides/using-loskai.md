@@ -59,11 +59,9 @@ Loskai keeps one admin: the last one can't be removed or lowered.
 
 ### Change your password, or log out
 
-Your name at the bottom of the sidebar opens a menu: your level, **Support Loskai**,
-**Change password** and **Log out**.
+Your name at the bottom of the sidebar opens a menu: your level, **Change password** and
+**Log out**.
 
-- **Support Loskai** opens the project's Ko-fi page in a new tab. An admin hides it for
-  everyone in **Settings** › **General** › **Support link**.
 - **Change password** asks for the current one and the new one twice. You see **Changed.
   Your other devices are signed out.**
 - **Log out** signs you out on every device and shows the Dashboard. **Log in** is where
@@ -74,8 +72,10 @@ You stay signed in while a Loskai page is open, even in a background tab, and ar
 
 ### Light or dark, a narrow sidebar, a phone
 
-- **Light mode** or **Dark mode**, above your name, switches the theme in this browser. The
-  look itself is for everyone: **Look** in **Settings** › **General**.
+- **Light mode** or **Dark mode** switches the theme in this browser. The look itself is
+  for everyone: **Look** in **Settings** › **General**.
+- **Support Loskai**, above your name, opens the project's Ko-fi page in a new tab. An admin
+  hides it for everyone: **Support link** in **Settings** › **General**.
 - **Collapse** narrows the sidebar to its icons. Point at one to see its name. The browser
   remembers.
 - On a phone the sidebar is behind the menu button at the top.

@@ -5,7 +5,7 @@ in [`HISTORY.md`](docs/project/HISTORY.md).
 
 ## Unreleased
 
-- **Support Loskai**, in the menu on your name, opens the project's Ko-fi page in a new tab,
+- **Support Loskai**, in the sidebar above your name, opens the project's Ko-fi page in a new tab,
   and the README has its badge. An admin hides the link for everyone in **Settings** ›
   **General** › **Support link** (`SUPPORT_LINK=hidden`).
 - **Updates without a password is called No sudo password**, beside a machine's Updates and

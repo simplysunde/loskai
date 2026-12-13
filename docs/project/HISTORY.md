@@ -4,24 +4,25 @@
 
 **Read this when** you are about to reverse a decision — newest first, with the reasons.
 
-## 2026-12-13 — Support Loskai: one quiet link in the account menu, an admin can hide it
+## 2026-12-13 — Support Loskai: one quiet link in the sidebar, an admin can hide it
 
 Loskai had no way to support the project from the app or the README. The README now has
 the Ko-fi badge, and the app one link — Ko-fi is the project's only donation link, so the
 payment services behind it go unnamed, and GitHub Sponsors waits until it is live. Agreed
 with Sunde:
 
-- **Where:** an item in the menu on your name, above Change password. Every signed-in
-  account can find it there, and nobody sees it without opening the menu. Not a section in
+- **Where:** a row of the sidebar's foot, under Light mode and above your name, for every
+  signed-in account (not a logged-out visitor of the Dashboard). It went into the menu on
+  your name first, and Sunde moved it out: inside the menu nobody finds it. Not a section in
   Settings › General: that is an admin's page alone, and a switch beside the link it hides
-  says little. Not a row of the sidebar's foot: on every page, it is less quiet.
+  says little.
 - **What it says:** **Support Loskai**, a heart, and the external-link arrow; its hover
   text is the brand's own `tip()  # no strings attached`. It doesn't call Loskai free.
 - **Hidden for the whole install, not per account:** `support_link` (`shown`/`hidden`),
   Settings › General, env `SUPPORT_LINK` — a choice setting like the look, so it lasts in
   `settings.json` through restarts and updates. Per account would have needed a new field
   on each and an endpoint to change your own; it rides on the public `GET /api/dashboard`
-  because the menu is every account's and `GET /api/settings` an admin's.
+  because every account sees it and `GET /api/settings` is an admin's.
 - **Nothing remote:** a plain link opened in a new tab, `rel="noopener noreferrer"`, with a
   Lucide icon from the bundle — no Ko-fi widget or button script, and no badge image, since
   Loskai runs offline and makes no outside request of its own. No popup, toast, banner or

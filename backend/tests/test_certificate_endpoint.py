@@ -98,7 +98,7 @@ def test_dashboard_carries_the_look_to_anyone():
 
 
 def test_dashboard_says_whether_the_support_link_shows():
-    """The account menu reads it from the shell's payload: shown until an admin hides it."""
+    """The sidebar reads it from the shell's payload: shown until an admin hides it."""
     from loskai.shared import settings as settings_store
 
     with TestClient(app) as client:

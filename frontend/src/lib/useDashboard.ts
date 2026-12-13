@@ -14,7 +14,7 @@ export interface DashboardView {
   certificate_tab: CertificateTab;
   // The whole Loskai's look (backend `ui_look`), applied by useLook.
   ui_look: Look;
-  // Whether the account menu has Support Loskai (backend `support_link`, Settings › General).
+  // Whether the sidebar has Support Loskai (backend `support_link`, Settings › General).
   support_link: "shown" | "hidden";
 }
 

@@ -39,7 +39,7 @@ locked in **Settings**, marked **env**. Run `docker compose up -d` after changin
 | `HOST_IP` | The Docker host's LAN address. Fills in a container's address in **Add route**, and is where Loskai's SSH keys work from | **General** › **Docker Host LAN IP** |
 | `HOST_TAILSCALE_IP` | The Docker host's Tailscale address, a second one the keys work from: [Tailscale](tailscale.md#managing-a-machine-on-your-tailnet). Needs `HOST_IP` | **General** › **Docker Host Tailscale IP** |
 | `UI_LOOK` | `simplysunde` (default) or `legacy`, for every page | **General** › **Look** |
-| `SUPPORT_LINK` | `shown` (default) or `hidden`: the **Support Loskai** link in the account menu, for every account | **General** › **Support link** |
+| `SUPPORT_LINK` | `shown` (default) or `hidden`: the **Support Loskai** link in the sidebar, for every account | **General** › **Support link** |
 | `CADDY_ADMIN_URL` | Caddy's admin address, like `http://192.168.10.30:2019` | **Network** › Caddy › **Admin URL** |
 | `CADDY_HOST_IP` | The address your names point at, where Caddy answers. Needed when `CADDY_ADMIN_URL` isn't an address on your network: the compose files beside Caddy ask for it. Never `127.0.0.1` or `0.0.0.0` | **Network** › Caddy › **LAN IP** |
 | `ADGUARD_URL`, `ADGUARD_USER`, `ADGUARD_PASSWORD` | AdGuard's address and login | **Network** › AdGuard |

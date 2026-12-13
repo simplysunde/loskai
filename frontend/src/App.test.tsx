@@ -216,22 +216,35 @@ test("Log out is in the menu on your name, and lands on the Dashboard", async ()
   expect(vi.mocked(fetch).mock.calls.some(([path]) => path === "/api/logout")).toBe(true);
 });
 
-test("Support Loskai is in the menu on your name, and opens Ko-fi in a new tab", async () => {
+test("Support Loskai sits above your name, and opens Ko-fi in a new tab", async () => {
   renderAt("/");
-  fireEvent.click(await screen.findByTitle("Your account"));
+  await screen.findByTitle("Your account");
 
-  const support = screen.getByRole("menuitem", { name: "Support Loskai" });
+  const support = screen.getByRole("link", { name: "Support Loskai" });
   expect(support).toHaveAttribute("href", "https://ko-fi.com/simplysunde");
   expect(support).toHaveAttribute("target", "_blank");
   expect(support).toHaveAttribute("rel", "noopener noreferrer");
+  // Under Light mode, above your name.
+  const light = screen.getByRole("button", { name: "Light mode" });
+  const account = screen.getByTitle("Your account");
+  expect(light.compareDocumentPosition(support) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  expect(support.compareDocumentPosition(account) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
 });
 
-test("hidden in Settings, the menu has no Support Loskai", async () => {
+test("hidden in Settings, the sidebar has no Support Loskai", async () => {
   RESPONSES["/api/dashboard"] = { services: [], certificate_tab: "public", support_link: "hidden" };
   renderAt("/");
-  fireEvent.click(await screen.findByTitle("Your account"));
+  await screen.findByTitle("Your account");
 
-  expect(screen.getAllByRole("menuitem").map((i) => i.textContent)).toEqual(["Change password", "Log out"]);
+  expect(screen.queryByRole("link", { name: "Support Loskai" })).not.toBeInTheDocument();
+});
+
+test("signed out, there is no Support Loskai", async () => {
+  RESPONSES["/api/auth/status"] = { authed: false, needs_setup: false, user: null };
+  renderAt("/");
+  await screen.findByRole("link", { name: "Log in" });
+
+  expect(screen.queryByRole("link", { name: "Support Loskai" })).not.toBeInTheDocument();
 });
 
 test("a logout that fails says so, and stays", async () => {
@@ -256,7 +269,7 @@ test("your name in the sidebar opens a menu: change your password, or log out", 
   fireEvent.click(await screen.findByTitle("Your account"));
 
   expect(screen.getByText("Level 4 — Settings")).toBeInTheDocument();
-  expect(screen.getAllByRole("menuitem").map((i) => i.textContent)).toEqual(["Support Loskai", "Change password", "Log out"]);
+  expect(screen.getAllByRole("menuitem").map((i) => i.textContent)).toEqual(["Change password", "Log out"]);
   fireEvent.click(screen.getByRole("menuitem", { name: "Change password" }));
 
   fireEvent.change(screen.getByLabelText("Current password"), { target: { value: "old-password" } });

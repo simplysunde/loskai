@@ -71,7 +71,7 @@ class Settings(BaseSettings):
     # palette, fonts and motion) or "legacy" (the original slate and teal). Unset means simplysunde.
     # Light or dark stays each browser's.
     ui_look: str | None = None
-    # Whether the account menu has the Support Loskai link (Ko-fi): "shown" or "hidden", for
+    # Whether the sidebar has the Support Loskai link (Ko-fi): "shown" or "hidden", for
     # every account. Unset means shown.
     support_link: str | None = None
 

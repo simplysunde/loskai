@@ -42,7 +42,7 @@ const APP_FIELDS: FieldDef[] = [
     key: "support_link",
     label: "Support link",
     options: [
-      { value: "shown", label: "Shown in the account menu" },
+      { value: "shown", label: "Shown in the sidebar" },
       { value: "hidden", label: "Hidden" },
     ],
   },

@@ -4,6 +4,7 @@ import {
   ChevronsUpDown,
   CircleUser,
   Container,
+  ExternalLink,
   Heart,
   KeyRound,
   LayoutDashboard,
@@ -216,6 +217,26 @@ export function Layout() {
           {!slim && (theme === "dark" ? "Light mode" : "Dark mode")}
         </button>
 
+        {/* Signed in, unless Settings › General hides it for every account. */}
+        {me && dash?.support_link === "shown" && (
+          <a
+            href={KOFI}
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label="Support Loskai"
+            title={slim ? "Support Loskai" : "tip()  # no strings attached"}
+            className={`${FOOT(slim)} mt-0.5 flex`}
+          >
+            <Heart className="h-4 w-4 shrink-0" />
+            {!slim && (
+              <>
+                <span className="flex-1">Support Loskai</span>
+                <ExternalLink className="h-3 w-3 shrink-0 text-slate-500" />
+              </>
+            )}
+          </a>
+        )}
+
         {/* Signed out (the Dashboard and Certificate are public): where your name would be. */}
         {auth && !authed && (
           <Link
@@ -253,10 +274,6 @@ export function Layout() {
                 )
               }
               items={[
-                // Settings › General can hide it, for every account.
-                ...(dash?.support_link === "shown"
-                  ? [{ label: "Support Loskai", icon: <Heart className="h-3.5 w-3.5" />, href: KOFI, title: "tip()  # no strings attached" }]
-                  : []),
                 { label: "Change password", icon: <KeyRound className="h-3.5 w-3.5" />, onClick: () => setChangingPassword(true) },
                 { label: "Log out", icon: <LogOut className="h-3.5 w-3.5" />, onClick: () => void logout(), title: "Signs you out on every device" },
               ]}
