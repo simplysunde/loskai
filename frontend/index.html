@@ -7,6 +7,23 @@
     <link rel="apple-touch-icon" href="/icon/icon-180.png" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Loskai</title>
+    <!-- The saved theme and look, painted before any module has loaded: until then the page
+         would be white. The same keys and defaults as lib/theme.ts (theme.test.ts). -->
+    <script>
+      try {
+        var root = document.documentElement;
+        var theme = localStorage.getItem("loskai-theme") === "light" ? "light" : "dark";
+        root.classList.toggle("light", theme === "light");
+        root.dataset.theme = theme;
+        root.classList.toggle("brand", localStorage.getItem("loskai-look") !== "legacy");
+      } catch (e) {}
+    </script>
+    <style>
+      html { background: #020617; }
+      html.light { background: #f8fafc; }
+      html.brand { background: #0f0f0f; }
+      html.brand.light { background: #ffffff; }
+    </style>
   </head>
   <body>
     <div id="root"></div>

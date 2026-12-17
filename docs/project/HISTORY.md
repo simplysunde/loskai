@@ -4,6 +4,21 @@
 
 **Read this when** you are about to reverse a decision — newest first, with the reasons.
 
+## 2026-12-17 — The theme is painted by index.html, before any module
+
+Sunde saw a white page for seconds on a first visit in a while, on a phone and a desktop.
+It was the dev server (`make dev`, which runs Sunde's homelab): 98 files and 10.5 MB, React's
+development build among them, and nothing drawn until all of them run — 3.5 s on a
+simulated phone (30 Mbit/s, CPU 4× slower), where the built app draws in 0.3 s. A
+browser that still has them cached hardly notices; a new session or a cleared cache does.
+Running the built image day to day would end the wait and was left to Sunde, who keeps dev
+mode on the homelab. What did change: the page was white because the theme was applied in
+`main.tsx`, after every module. `index.html` now sets the saved theme and look, and the
+four backgrounds, in its own inline script and style, so the wait is the page's own colour —
+and a built install's short flash is gone too. It is a copy of `lib/theme.ts`'s keys and
+defaults and of the CSS's colours, which `theme.test.ts` holds to them; `main.tsx` no
+longer applies them a second time.
+
 ## 2026-12-13 — Support Loskai: one quiet link in the sidebar, an admin can hide it
 
 Loskai had no way to support the project from the app or the README. The README now has
