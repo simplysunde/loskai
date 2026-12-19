@@ -5,6 +5,9 @@ in [`HISTORY.md`](docs/project/HISTORY.md).
 
 ## Unreleased
 
+- **Menus open upward near the bottom of the screen**: what runs on a machine, a row's ⋯
+  menu, a hint and the host list ran off the screen there, on the last machine of the
+  Machines tab most of all.
 - **A dialog taller than a phone's screen scrolls**, so its buttons can be reached: Add route,
   with the keyboard up, ran off the screen and wouldn't move.
 - **Support Loskai**, in the sidebar above your name, opens the project's Ko-fi page in a new tab,

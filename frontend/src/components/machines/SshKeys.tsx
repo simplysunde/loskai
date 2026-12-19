@@ -3,6 +3,7 @@ import { Check, ExternalLink, KeyRound, RotateCw, Tag, X } from "lucide-react";
 
 import { commentText, keyGroup, keyHost, keyKind, keyLabel, keyPage, keyUses, usesOfKey, remoteSshHost, useSsh, type Facts, type KeyUse, type MachineKey } from "../../lib/ssh";
 import type { ToolContext, ToolStart } from "../../lib/toolRows";
+import { placeBox, type BoxPlace } from "../../lib/popover";
 import { useRecentHosts } from "../../lib/recentHosts";
 import { hasKeys, type Tool, type ToolAction } from "../../lib/tools";
 import { CopyButton } from "../shared/CopyButton";
@@ -487,6 +488,9 @@ function KeyTest({
 // and SSH address, then Add a site…, which keeps a new one in Loskai and fills it in. All of
 // them while the field holds what was there; what matches, once typed in. The list is placed
 // from the field, fixed, so a scrolling list of keys can't cut it off.
+// The most the host list grows to before it scrolls.
+const LIST_HEIGHT = 224;
+
 function HostInput({
   label,
   value,
@@ -505,7 +509,7 @@ function HostInput({
   const { hosts, forget, refresh } = useRecentHosts();
   const sites = useSsh().data?.git_sites ?? [];
   const field = useRef<HTMLInputElement>(null);
-  const [at, setAt] = useState<{ top: number; left: number; width: number } | null>(null);
+  const [at, setAt] = useState<({ left: number; width: number } & BoxPlace) | null>(null);
   const [typing, setTyping] = useState(false);
   const [adding, setAdding] = useState(false);
   const typed = value.trim().toLowerCase();
@@ -520,7 +524,7 @@ function HostInput({
     // At least 200px wide, and kept inside the window: the field is at a row's right end.
     if (r) {
       const width = Math.max(r.width, 200);
-      setAt({ top: r.bottom + 4, left: Math.max(8, Math.min(r.left, window.innerWidth - width - 8)), width });
+      setAt({ left: Math.max(8, Math.min(r.left, window.innerWidth - width - 8)), width, ...placeBox(r, LIST_HEIGHT) });
     }
   };
   const pick = (h: string) => {
@@ -564,8 +568,8 @@ function HostInput({
       {at && (
         <ul
           aria-label="Hosts"
-          style={{ top: at.top, left: at.left, minWidth: at.width }}
-          className="fixed z-[55] max-h-56 overflow-auto rounded-md border border-slate-700 bg-slate-900 py-1 shadow-xl"
+          style={{ top: at.top, bottom: at.bottom, left: at.left, minWidth: at.width, maxHeight: Math.min(LIST_HEIGHT, at.maxHeight) }}
+          className="fixed z-[55] overflow-auto rounded-md border border-slate-700 bg-slate-900 py-1 shadow-xl"
         >
           {recent.map((h) => (
             <li key={h} className="flex items-center hover:bg-slate-800">

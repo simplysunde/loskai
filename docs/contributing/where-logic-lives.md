@@ -136,6 +136,7 @@ What a machine's status key may run is [ssh-status.md](../reference/ssh-status.m
 |---|---|---|
 | Escape closes the top dialog only | `lib/useEscape.ts` `useEscape` | `components/shared/Modal.tsx` `components/shared/QuickTerminal.tsx` `lib/useHintBox.tsx` |
 | Help opens in a box on hover or a tap, never a `title` | `lib/useHintBox.tsx` `useHintBox` | `components/shared/Hint.tsx` `components/shared/ServiceCard.tsx` |
+| A box opened from a button opens below it or above it, and is held to the screen | `lib/popover.ts` `placeBox` | `components/machines/RunningPill.tsx` `components/machines/SshKeys.tsx` `components/shared/RowMenu.tsx` `lib/useHintBox.tsx` |
 | A link from the app to a page of these docs | `lib/docs.ts` `docUrl` | `components/docker/StackGroups.tsx` `pages/Setup.tsx` |
 
 ## Pairs that must agree

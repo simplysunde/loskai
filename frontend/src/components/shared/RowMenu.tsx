@@ -1,6 +1,8 @@
 import { Fragment, useEffect, useRef, useState } from "react";
 import { MoreHorizontal } from "lucide-react";
 
+import { placeBox } from "../../lib/popover";
+
 export interface RowMenuItem {
   label: string;
   icon: React.ReactNode;
@@ -59,7 +61,9 @@ export function RowMenu({
 
   function open() {
     const r = button.current!.getBoundingClientRect();
-    setAt(up ? { bottom: window.innerHeight - r.top + 4, left: r.left, minWidth: r.width } : { top: r.bottom + 4, right: window.innerWidth - r.right });
+    // Below the button, or above it near the screen's bottom (about 28px an item).
+    const height = 8 + items.length * 28 + (heading ? 30 : 0);
+    setAt(up ? { bottom: window.innerHeight - r.top + 4, left: r.left, minWidth: r.width } : { ...placeBox(r, height), right: window.innerWidth - r.right });
   }
 
   return (
@@ -81,7 +85,7 @@ export function RowMenu({
           <div
             role="menu"
             style={at}
-            className="fixed z-50 min-w-36 rounded-lg border border-slate-700 bg-slate-900 py-1 shadow-xl"
+            className="fixed z-50 min-w-36 overflow-y-auto rounded-lg border border-slate-700 bg-slate-900 py-1 shadow-xl"
           >
             {heading && <div className="border-b border-slate-800 px-3 pt-1 pb-2 text-xs text-slate-500">{heading}</div>}
             {items.map((item) => (

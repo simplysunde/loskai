@@ -1,6 +1,7 @@
 import { useEffect, useId, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 
+import { placeBox } from "./popover";
 import { useEscape } from "./useEscape";
 
 // What a hint's box may be wide: `max-w-72`, and the clamp that keeps it on the screen.
@@ -41,12 +42,7 @@ export function useHintBox(text: string) {
   function show() {
     const r = trigger.current!.getBoundingClientRect();
     const left = Math.max(8, Math.min(r.left, window.innerWidth - WIDTH - 8));
-    // Below the word, or above it when it sits low on the screen.
-    setAt(
-      r.bottom + 120 > window.innerHeight
-        ? { left, bottom: window.innerHeight - r.top + 6 }
-        : { left, top: r.bottom + 6 },
-    );
+    setAt({ left, ...placeBox(r, 120, 6) });
   }
 
   return {
@@ -71,7 +67,7 @@ export function useHintBox(text: string) {
             id={id}
             role="tooltip"
             style={at}
-            className="fixed z-50 w-max max-w-72 rounded-lg border border-slate-700 bg-slate-900 px-3 py-2 text-xs font-normal normal-case text-slate-300 shadow-2xl"
+            className="fixed z-50 w-max max-w-72 overflow-y-auto rounded-lg border border-slate-700 bg-slate-900 px-3 py-2 text-xs font-normal normal-case text-slate-300 shadow-2xl"
           >
             {text}
           </div>,

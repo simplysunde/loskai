@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 
+import { placeBox, type BoxPlace } from "../../lib/popover";
 import type { TargetKind } from "../../lib/tools";
 import { runningCount, type Running } from "../../lib/ssh";
 import { CopyButton } from "../shared/CopyButton";
@@ -11,6 +12,9 @@ const DENIED: Record<string, string> = {
   pct: "LXCs",
   qm: "VMs",
 };
+
+// The most the card grows to before its list scrolls.
+const CARD_HEIGHT = 320;
 
 // How many things run on a machine; a click lists them all, with what can be done to each
 // (`actions`: a route on a port, naming a guest). The card is portalled to the body and
@@ -29,7 +33,7 @@ export function RunningPill({
   actions?: (target: TargetKind, id: string) => React.ReactNode;
   portAction?: PortAction;
 }) {
-  const [at, setAt] = useState<{ left: number; top: number } | null>(null);
+  const [at, setAt] = useState<({ left: number } & BoxPlace) | null>(null);
   const pill = useRef<HTMLButtonElement>(null);
   const card = useRef<HTMLDivElement>(null);
 
@@ -66,7 +70,7 @@ export function RunningPill({
   const toggle = (el: HTMLElement) => {
     if (at) return setAt(null);
     const r = el.getBoundingClientRect();
-    setAt({ left: Math.max(8, Math.min(r.left, window.innerWidth - width - 16)), top: r.bottom + 4 });
+    setAt({ left: Math.max(8, Math.min(r.left, window.innerWidth - width - 16)), ...placeBox(r, CARD_HEIGHT) });
   };
   return (
     <>
@@ -90,8 +94,8 @@ export function RunningPill({
               const button = (e.target as HTMLElement).closest("button");
               if (button && !button.closest("[data-copy]")) setAt(null);
             }}
-            style={{ left: at.left, top: at.top, width }}
-            className="fixed z-50 max-h-80 max-w-[calc(100vw-1rem)] overflow-auto rounded-lg border border-slate-700 bg-slate-900 text-xs text-slate-300 shadow-2xl"
+            style={{ ...at, maxHeight: Math.min(CARD_HEIGHT, at.maxHeight), width }}
+            className="fixed z-50 max-w-[calc(100vw-1rem)] overflow-auto rounded-lg border border-slate-700 bg-slate-900 text-xs text-slate-300 shadow-2xl"
           >
             <RunningList running={running} user={user} address={address} actions={actions} portAction={portAction} />
           </div>,

@@ -22,6 +22,9 @@ break the phone, nor the other way round.
 - **A short dialog taller than the screen scrolls on its backdrop** (`Overlay`), from its
   top: a phone's keyboard takes half the screen, and a centred dialog would run off both
   edges with its buttons out of reach.
+- **A box opened from a button opens above it near the screen's bottom** — a menu, a list,
+  a hint — and scrolls inside past that side's room (`lib/popover.ts` `placeBox`).
+  Scrolling the page closes these boxes, so one past the screen's edge is out of reach.
 - **A table is a list of cards** — `CARD_TABLE` in `lib/ui.ts`. Each row's cells flow and
   wrap like words, so none is squeezed into a narrow column or pushed off the side. The table
   says the rest on its own elements:
