@@ -5,8 +5,6 @@ in [`HISTORY.md`](docs/project/HISTORY.md).
 
 ## Unreleased
 
-- **A page opens in its own colours at once**: dark stays dark while Loskai loads, where it
-  showed a white page until then.
 - **Support Loskai**, in the sidebar above your name, opens the project's Ko-fi page in a new tab,
   and the README has its badge. An admin hides the link for everyone in **Settings** ›
   **General** › **Support link** (`SUPPORT_LINK=hidden`).
