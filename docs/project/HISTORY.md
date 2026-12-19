@@ -4,6 +4,21 @@
 
 **Read this when** you are about to reverse a decision — newest first, with the reasons.
 
+## 2026-12-19 — A white page while the dev server loads stays
+
+A first visit in a while showed a white page for seconds. It is the dev server's alone
+(`make dev`, which runs Sunde's homelab): 98 files and 10.5 MB, React's development build
+among them, and nothing drawn until all of them run — 3.5 s on a simulated phone (30 Mbit/s,
+CPU 4× slower), where the built app draws in 0.3 s. A built install is never white: its
+stylesheet loads in `<head>`, ahead of the scripts.
+
+Painting the saved theme from an inline script in `index.html` was tried (95ff9313) and
+reverted. It copied `lib/theme.ts`'s keys and the CSS's four colours into the page, held
+together by a test, and with `main.tsx` no longer applying the theme, a CSP without
+`'unsafe-inline'` would have lost a light theme. All that, for a dev-server quirk and a
+light theme's 0.3 s dark flash on an install. If the wait matters, the fix is running the
+built image day to day.
+
 ## 2026-12-13 — Support Loskai: one quiet link in the sidebar, an admin can hide it
 
 Loskai had no way to support the project from the app or the README. The README now has
