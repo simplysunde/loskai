@@ -5,6 +5,8 @@ in [`HISTORY.md`](docs/project/HISTORY.md).
 
 ## Unreleased
 
+- **A dialog taller than a phone's screen scrolls**, so its buttons can be reached: Add route,
+  with the keyboard up, ran off the screen and wouldn't move.
 - **Support Loskai**, in the sidebar above your name, opens the project's Ko-fi page in a new tab,
   and the README has its badge. An admin hides the link for everyone in **Settings** ›
   **General** › **Support link** (`SUPPORT_LINK=hidden`).

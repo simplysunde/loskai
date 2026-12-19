@@ -33,3 +33,12 @@ test("a drag from inside out, or from outside in, leaves it open", () => {
   fireEvent.click(backdrop, { target: backdrop });
   expect(onClose).not.toHaveBeenCalled();
 });
+
+// jsdom has no layout, so this checks the classes: a dialog taller than a phone's screen
+// with its keyboard up scrolls on the backdrop, from its top, rather than running off both
+// edges out of reach.
+test("a dialog taller than the screen scrolls on the backdrop, from its top", () => {
+  const { backdrop } = open();
+  expect(backdrop).toHaveClass("overflow-y-auto", "overscroll-contain", "*:my-auto");
+  expect(backdrop).not.toHaveClass("items-center");
+});

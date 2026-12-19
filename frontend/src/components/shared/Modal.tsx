@@ -12,6 +12,8 @@ const PANEL = "w-full max-w-md rounded-xl border border-slate-700 bg-slate-900 p
 // A click is the backdrop's only when pressed *and* released on it: a drag between the
 // dialog and the backdrop (selecting a terminal's text past its edge) clicks their common
 // ancestor, the backdrop, too.
+// A dialog taller than the screen — a phone's, with its keyboard up — scrolls on the
+// backdrop, starting at its top: centred, it would run off both edges out of reach.
 export function Overlay({
   onClose,
   label,
@@ -29,7 +31,7 @@ export function Overlay({
   const released = useRef(false);
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-2 sm:p-4"
+      className="fixed inset-0 z-50 flex justify-center overflow-y-auto overscroll-contain bg-black/60 p-2 *:my-auto sm:p-4"
       onMouseDown={(e) => (pressed.current = e.target === e.currentTarget)}
       onMouseUp={(e) => (released.current = e.target === e.currentTarget)}
       onClick={(e) => {

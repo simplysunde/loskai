@@ -19,6 +19,9 @@ break the phone, nor the other way round.
   dialog's sections are a strip across the top.
 - **A big dialog takes the screen:** below `sm`, a machine's dialog is full height and `Modal`
   grows to the full height when its content is long (`max-h-full`).
+- **A short dialog taller than the screen scrolls on its backdrop** (`Overlay`), from its
+  top: a phone's keyboard takes half the screen, and a centred dialog would run off both
+  edges with its buttons out of reach.
 - **A table is a list of cards** — `CARD_TABLE` in `lib/ui.ts`. Each row's cells flow and
   wrap like words, so none is squeezed into a narrow column or pushed off the side. The table
   says the rest on its own elements:
