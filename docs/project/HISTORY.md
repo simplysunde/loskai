@@ -22,6 +22,8 @@ works the same for a clone made by hand. A push address set by hand is refused a
 a `core.sshCommand` set by hand is. Own key's last line says "without write access" on a
 read-only project.
 
+Tried the same day on lab-dev's `claude-config`: its row says read only (Sunde).
+
 ## 2026-12-19 — A white page while the dev server loads stays
 
 A first visit in a while showed a white page for seconds. It is the dev server's alone

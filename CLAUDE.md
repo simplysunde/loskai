@@ -7,7 +7,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 A homelab control panel in one container. It gives any service an HTTPS name in one step —
 a Caddy route plus an AdGuard DNS rewrite — manages Docker stacks, and installs apps from
 recipe repos. Five modules (Docker, Caddy, AdGuard, WireGuard, SSH) — SSH manages the
-machines; the project is preparing its first public release, and runs day to day on a real
+machines; the project is public since 0.1.0 (2026-11-17), and runs day to day on a real
 homelab.
 
 - **What is being worked on:** `docs/project/TODO.md` — its open items, and the backlog at

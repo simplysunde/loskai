@@ -4,7 +4,14 @@
 
 **Read this when** you want what is being built now, or the backlog.
 
-**Now:** **Phase 64** (below) — a key for a git site in one dialog — is done on 2026-11-21,
+**Now:** no phase is in flight. **0.1.0**, the first public release (2026-11-17), and
+**0.1.1** (2026-11-19) are out; what has changed since is `CHANGELOG.md`'s *Unreleased*,
+each change asked for and done on its own since Phase 64 rather than as a phase (Support
+Loskai, menus that open upward, a read-only project, a run started once in the dev build),
+its why in `HISTORY.md`. Next: release 0.2.0; Phase 62's *Seen, not taken up* list, which
+waits for Sunde; then a phase for what 1.0 promises.
+
+**Phase 64** (below) — a key for a git site in one dialog — is done on 2026-11-21,
 and checked on Sunde's machines (the SSH log, 2026-12-23: account keys made and tested on
 codebox, throne and lab-dev, then cloned and pushed with over SSH).
 **Phase 63** (below) — choosing a setup, then following it, in the install guide
@@ -15,7 +22,7 @@ that pass found, and Caddy and AdGuard by a `.loskai.internal` name — is done 
 *Seen, not taken up* list waits for Sunde. **Phase 61** (below) — a first-run setup page, and
 the recipe list fetched the first time it opens — is done, merged on 2026-11-16. **Phase 59** (below) — the Simply Sunde look, Loskai's default, beside the legacy one — is done,
 merged on 2026-11-15. **Phase 58** — help is in `Hint`s
-a phone can open, not `title` tooltips — is done, merged on 2026-11-15. **Phase 57** — the rename pass, names only — is done, merged on 2026-11-15. **Phase 56** (below) gave a machine's SSH keys a place — a plain list in its SSH settings, git's side in Git's Keys — written down after the fact; its check on Sunde's machines is left. **Phase 55** put every machine's projects in one dialog. **Phase 54** gave Claude Code's card Start, Attach and Stop, following each session — its check through the page on a real machine is left. **Phase 49** gave a project's git to the Git tool; Phase 48
+a phone can open, not `title` tooltips — is done, merged on 2026-11-15. **Phase 57** — the rename pass, names only — is done, merged on 2026-11-15. **Phase 56** (below) gave a machine's SSH keys a place — a plain list in its SSH settings, git's side in Git's Keys — written down after the fact; checked on Sunde's machines but proxmox (56f). **Phase 55** put every machine's projects in one dialog. **Phase 54** gave Claude Code's card Start, Attach and Stop, following each session — in daily use through the page on codebox and lab-dev (the SSH log, 2026-12-23). **Phase 49** gave a project's git to the Git tool; Phase 48
 fixed the open bugs before a release; Phase 47 split the big files where a seam is. Phases
 34–46 — machines over SSH, accounts, automatic runs, the key kept simply, the two sweeps, the
 demo, routes from what runs on a machine, Tailscale, links — are built and in
