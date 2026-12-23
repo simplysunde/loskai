@@ -117,6 +117,7 @@ What a machine's status key may run is [ssh-status.md](../reference/ssh-status.m
 | Where a key goes, to paste it — a deploy key's repository, or the account on its platform — and which list it is in | `lib/ssh.ts` `keyPage` `webOf` `keyGroup` `keyHost` `keyLabel` | `components/machines/SshKeys.tsx` |
 | What runs in a project, and the buttons that look at it or end it — what Delete project waits on | `lib/toolRows.ts` `runningIn` | `components/machines/ToolSettings.tsx` |
 | What deleting a project takes with it, for its confirm — no remote, commits not pushed, uncommitted changes | `lib/toolRows.ts` `lostWith` | `components/machines/ToolSettings.tsx` |
+| Whether a project pushes — read and write, read only (its origin's push address `no-push`), or a push address set by hand | `lib/ssh.ts` `projectAccess` | `components/machines/ToolSettings.tsx` `lib/toolRows.ts` |
 | What a key is (account, deploy, other), by its name | `lib/ssh.ts` `keyKind` | `components/machines/SshKeys.tsx` |
 | Whether a machine's updates-without-a-password switch applies, and what it runs | `components/machines/SudoRuleSwitch.tsx` `SudoRuleSwitch` | `components/machines/MachineDialog.tsx` `components/machines/UpdateAll.tsx` |
 | Whether a machine updates itself (an image-based system): no Update, no password rule | `lib/ssh.ts` `updatesItself` | `components/machines/MachineOverview.tsx` `components/machines/MachineTools.tsx` `components/machines/SudoRuleSwitch.tsx` `components/machines/UpdateAll.tsx` |

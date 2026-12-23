@@ -5,6 +5,9 @@ in [`HISTORY.md`](docs/project/HISTORY.md).
 
 ## Unreleased
 
+- **A project can be read only**: its cog's **Make it read only** keeps it for pulling. Its
+  **Push** is greyed, **Push all** leaves it out, and git refuses a push from it on the
+  machine too, Claude's included. **Make it read and write** undoes it.
 - **Menus open upward near the bottom of the screen**: what runs on a machine, a row's ⋯
   menu, a hint and the host list ran off the screen there, on the last machine of the
   Machines tab most of all.

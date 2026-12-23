@@ -458,6 +458,13 @@ Loskai's own key isn't there: it logs in *to* the machine, and is SSH setup's.
 - **Delete** removes the file and puts a project that used it back on the machine's key. A
   key `~/.ssh/config` names is refused: Loskai never edits that file.
 
+**A read-only project** (HISTORY, 2026-12-23) is kept in the clone, not in Loskai: Git's
+**Read only** sets its origin's push address to `no-push`, which isn't a repository, so git
+refuses every push from it — the page's, Push all's (which skips it), a terminal's,
+Claude's — while Pull goes on fetching from the url. The overview reads it back with the
+remotes (`ssh.ts` `projectAccess`): the row says read only and greys Push. A push address
+set by hand is left to whoever set it, like a `core.sshCommand` set by hand.
+
 A set-up machine's row opens a **terminal** (`MachineTerminal`): a pty shell over SSH with
 the main key, behind the session, `Origin` and unlocked-key checks; closing it hangs up the
 pty, so nothing is left running. Both terminals are one component (`XtermSession`): Tab goes

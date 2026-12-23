@@ -4,6 +4,24 @@
 
 **Read this when** you are about to reverse a decision — newest first, with the reasons.
 
+## 2026-12-23 — A read-only project is kept in the clone
+
+Sunde asked for a project to be read or write, on Git's card: read only pulls, for a
+project a machine only reads its contents from, and Push greyed out as the cue. They
+proposed it as a Loskai setting, "just a ui restriction". Kept in the clone instead —
+`remote.origin.pushurl` set to `no-push` — since that was less to build, not more: a
+setting in Loskai needed a store keyed by machine and project, a route, cleanup on every
+rename and delete, and still couldn't reach **Push all**, a loop that runs on the machine
+and can't see a flag in Loskai. The clone's push address the overview already read with the
+remotes, so the page needs no new read, and git itself refuses the push — a terminal's,
+Claude's — so the label is never shown on a project that still pushes.
+
+Sunde's choices: Push **greyed, with why** rather than removed, so every row keeps its
+buttons in the same places; set in the cog only, not also at **Clone** — one place, and it
+works the same for a clone made by hand. A push address set by hand is refused and left, as
+a `core.sshCommand` set by hand is. Own key's last line says "without write access" on a
+read-only project.
+
 ## 2026-12-19 — A white page while the dev server loads stays
 
 A first visit in a while showed a white page for seconds. It is the dev server's alone

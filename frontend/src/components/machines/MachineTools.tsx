@@ -41,18 +41,21 @@ const ROW_BUTTON =
 // disabled`, greyed (Attach), so every row keeps the same buttons in the same places.
 // A row whose session is stopped at a question there (Claude's "trust this folder?"), as the
 // machine says: the button that opens the session is amber, for everyone, while it asks.
+// `refused`: buttons greyed on this row, saying why (a read-only project's Push).
 export function RowButtons({
   here,
   kind,
   name,
   onRun,
   facts,
+  refused,
 }: {
   here: Tool[];
   kind: TargetKind;
   name: string;
   onRun: ToolStart;
   facts?: Facts;
+  refused?: Record<string, string>;
 }) {
   const live = (t: Tool) => facts !== undefined && isLive(t, kind, name, facts);
   const fits = (t: Tool, a: ToolAction) => !a.when || (facts !== undefined && (a.when === "running") === live(t));
@@ -65,7 +68,10 @@ export function RowButtons({
         return (
           <ReasonButton
             key={`${tool.id}-${a.id}`}
-            reason={fits(tool, a) ? null : a.when === "running" ? "Not running — Start it first" : "Running — Stop it first"}
+            reason={
+              refused?.[`${tool.id}.${a.id}`] ??
+              (fits(tool, a) ? null : a.when === "running" ? "Not running — Start it first" : "Running — Stop it first")
+            }
             title={opens ? `It asks something first — ${a.label} to answer it` : `${a.description}\n$ ${typeof a.run === "string" ? a.run : ""}`.trim()}
             onClick={() => onRun({ tool: tool.id, action: a.id, target: name, title: `${a.label} ${name}` }, a)}
             className={`flex items-center gap-1 rounded-md border px-1.5 py-0.5 text-[11px] aria-disabled:opacity-40 aria-disabled:hover:bg-transparent ${
@@ -153,7 +159,7 @@ export function ToolCard({ tool, ctx, titled = true }: { tool: Tool; ctx: ToolCo
                   <span className="block truncate text-slate-500">{r.detail}</span>
                 </span>
                 <span className="flex flex-wrap items-center gap-1">
-                  <RowButtons here={[tool]} kind={kind} name={r.name} onRun={ctx.onRun} facts={ctx.facts} />
+                  <RowButtons here={[tool]} kind={kind} name={r.name} onRun={ctx.onRun} facts={ctx.facts} refused={r.refused} />
                   {rowSettingsOf(tool, kind).length > 0 && (
                     <ToolSettingsButton tool={tool} ctx={ctx} row={{ kind, name: r.name }} onOpen={() => setOpen({ kind, name: r.name })} />
                   )}

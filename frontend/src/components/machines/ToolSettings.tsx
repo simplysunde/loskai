@@ -4,7 +4,7 @@ import { Loader2, Settings } from "lucide-react";
 
 import { api, ApiError, apiMessage } from "../../lib/api";
 import { requestUnlock } from "../../lib/unlock";
-import { remoteSshHost } from "../../lib/ssh";
+import { projectAccess, remoteSshHost } from "../../lib/ssh";
 import { lostWith, projectsIn, runningIn, type ToolContext, type ToolStart } from "../../lib/toolRows";
 import { cardSettingsOf, hasCardSettings, hasKeys, rowSettingsOf, settingsActionsOf, type Tool, type TargetKind } from "../../lib/tools";
 import { TOOL_BUTTON } from "../../lib/ui";
@@ -176,7 +176,11 @@ export function ToolSettingsDialog({
   const formId = useId();
   // A project's own key and back are its key section's buttons, not the list's.
   const keyed = row?.kind === "project" && hasKeys(tool);
-  const actions = settingsActionsOf(tool, row?.kind ?? null).filter((a) => !(keyed && KEY_ACTIONS.includes(a.id)) && a.id !== DELETE_ACTION);
+  // Read only and back are its access section's.
+  const accessed = row?.kind === "project" && tool.actions.some((a) => ACCESS_ACTIONS.includes(a.id));
+  const actions = settingsActionsOf(tool, row?.kind ?? null).filter(
+    (a) => !(keyed && KEY_ACTIONS.includes(a.id)) && !(accessed && ACCESS_ACTIONS.includes(a.id)) && a.id !== DELETE_ACTION,
+  );
   const remove = row ? settingsActionsOf(tool, row.kind).find((a) => a.id === DELETE_ACTION) : undefined;
   const running = remove && row ? runningIn(ctx, row.name) : [];
   // Each in the machine's terminal, this dialog closing first; a row's on that row.
@@ -229,6 +233,7 @@ export function ToolSettingsDialog({
         </div>
         {/* A project's key: the machine's, or its own — Own key and Machine's key, below. */}
         {keyed && row && <ProjectKey tool={tool} ctx={ctx} name={row.name} onRun={run} />}
+        {accessed && row && <ProjectAccess tool={tool} ctx={ctx} name={row.name} onRun={run} />}
         {values.isLoading && <Loader2 className="mt-3 h-4 w-4 animate-spin text-slate-500" />}
         {(save.error || values.error) && (
           <p className="mt-3 text-sm text-rose-400">
@@ -322,8 +327,56 @@ function projectKeyOf(ctx: ToolContext, name: string): string | null {
 // A project's key buttons — Own key, Machine's key — kept in its key section.
 const KEY_ACTIONS = ["own-key", "machine-key"];
 
+// The one button of a project's key and access sections.
+const SECTION_BUTTON =
+  "flex items-center gap-1.5 rounded-lg border border-slate-700 px-2.5 py-1 text-xs text-slate-200 hover:bg-slate-800 aria-disabled:opacity-40 aria-disabled:hover:bg-transparent";
+
+// A project's access buttons — Read only, Read and write — kept in its access section.
+const ACCESS_ACTIONS = ["read-only", "read-write"];
+
 // A project's Delete project, at its settings' foot, apart from what it sets up.
 const DELETE_ACTION = "delete-project";
+
+// Whether a project pushes, in its overrides, in a line — and the one button that changes
+// it: read only while it pushes, back to read and write while it is read only. A push
+// address set by hand is left to whoever set it, and with no remote there's nothing to keep
+// from pushing.
+function ProjectAccess({ tool, ctx, name, onRun }: { tool: Tool; ctx: ToolContext; name: string; onRun: ToolStart }) {
+  const project = projectsIn(ctx.facts, ctx.folder).find((p) => p.name === name);
+  const access = project ? projectAccess(ctx.facts, project.path) : null;
+  const action = tool.actions.find((a) => a.id === (access === "read" ? "read-write" : "read-only"));
+  const noRemote = !ctx.facts.remotes?.some((r) => r.path === project?.path && r.module === "" && r.remote === "origin");
+  const line =
+    access == null
+      ? "The machine's status line is older — install it again to see."
+      : access === "read"
+        ? "Read only: it pulls, and pushes nothing."
+        : access === "own"
+          ? "Pushes to an address of its own (remote.origin.pushurl), set by hand."
+          : "Read and write: it pulls and pushes.";
+  return (
+    <div className="mt-3">
+      <span className="text-sm text-slate-200">Access</span>
+      <span className="mb-1 block text-xs text-slate-500">A read-only project is only pulled here, never pushed.</span>
+      <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5">
+        <span aria-label="Access" className={`text-xs ${access === "read" ? "text-slate-200" : "text-slate-400"}`}>
+          {line}
+        </span>
+        {action && (access === "read" || access === "write") && (
+          <ReasonButton
+            reason={access === "write" && noRemote ? "It has no remote yet: set its Remote first." : null}
+            title={action.description}
+            onClick={() => onRun({ tool: tool.id, action: action.id, title: action.label }, action)}
+            className={SECTION_BUTTON}
+          >
+            <ActionIcon tool={tool.id} action={action.id} className="h-3.5 w-3.5" />
+            {access === "read" ? "Make it read and write" : "Make it read only"}
+          </ReasonButton>
+        )}
+      </div>
+    </div>
+  );
+}
 
 // Which key a project's git uses, in its overrides, in a line — and the one button that
 // changes it: its own key while it uses the machine's, back to the machine's while it has
@@ -363,7 +416,7 @@ function ProjectKey({ tool, ctx, name, onRun }: { tool: Tool; ctx: ToolContext; 
             reason={key == null ? why : null}
             title={action.description}
             onClick={() => onRun({ tool: tool.id, action: action.id, title: action.label }, action)}
-            className="flex items-center gap-1.5 rounded-lg border border-slate-700 px-2.5 py-1 text-xs text-slate-200 hover:bg-slate-800 aria-disabled:opacity-40 aria-disabled:hover:bg-transparent"
+            className={SECTION_BUTTON}
           >
             <ActionIcon tool={tool.id} action={action.id} className="h-3.5 w-3.5" />
             {key == null ? "Give it its own key" : "Back to the machine's key"}

@@ -27,7 +27,7 @@ def test_every_shipped_tool_is_valid():
     assert {a.id: (a.when, a.otherwise) for a in tools["claude"].actions.values() if a.when} == {
         "attach": ("running", "disabled"), "start": ("stopped", "hidden"), "stop": ("running", "hidden")}
     assert {"pull", "push", "terminal", "pull-all", "push-all", "clone", "account-key", "own-key",
-            "machine-key", "delete-project", "key-on-host", "label-key", "delete-key"} == set(tools["git"].actions)
+            "machine-key", "read-only", "read-write", "delete-project", "key-on-host", "label-key", "delete-key"} == set(tools["git"].actions)
     assert tools["git"].actions["clone"].ask == "repo"
     # The tests drop down, their answer Done or Failed, and so does making the account key —
     # Keys shows it; deleting one stays open to read.
@@ -461,6 +461,78 @@ def test_push_all_pushes_each_project_ahead_of_its_remote_and_skips_the_rest(tmp
     git("checkout", "-q", "-b", "new", cwd=projects / "copy")
     failed = subprocess.run(["sh", "-c", f"PROJECTS={projects}; " + run], capture_output=True, text=True, timeout=30)
     assert failed.returncode == 1 and "== copy" in failed.stdout and "upstream" in failed.stderr
+
+
+def test_a_read_only_project_pulls_and_git_refuses_every_push_from_it(tmp_path):
+    def git(*args, cwd):
+        return subprocess.run(["git", *args], cwd=cwd, check=True, capture_output=True, text=True).stdout
+
+    who = ["-c", "user.name=t", "-c", "user.email=t@example.invalid"]
+    origin, home = tmp_path / "origin.git", tmp_path / "home"
+    projects = home / "projects"
+    git("init", "--bare", "-b", "main", str(origin), cwd=tmp_path)
+    projects.mkdir(parents=True)
+    git("clone", str(origin), "notes", cwd=projects)
+    git(*who, "commit", "--allow-empty", "-m", "one", cwd=projects / "notes")
+    git("push", "-u", "origin", "HEAD:main", cwd=projects / "notes")
+    a = tool.load()["git"].actions
+    env = {**os.environ, "HOME": str(home), "PROJECTS": str(projects)}
+
+    def run(script, *args):
+        return subprocess.run(["sh", "-c", script, "sh", *args], capture_output=True, text=True, env=env, timeout=30)
+
+    def remotes():
+        env = {"PATH": os.environ["PATH"], "HOME": str(home), "SSH_ORIGINAL_COMMAND": "facts"}
+        out = subprocess.run(["sh", "-c", status.STATUS_COMMAND], capture_output=True, text=True, env=env, timeout=30).stdout
+        return [(r["remote"], r["kind"], r["url"]) for r in status.parse_facts(out)["remotes"]]
+
+    made = run(a["read-only"].run, "notes")
+    assert made.returncode == 0 and "notes is read only" in made.stdout
+    # The overview reads it back from the clone: origin pushes to `no-push`.
+    assert ("origin", "pushurl", "no-push") in remotes()
+    assert run(a["read-only"].run, "notes").stdout.strip() == "notes is already read only."
+
+    # Ahead of its remote, yet nothing goes: not Push, not Push all, not git itself.
+    git(*who, "commit", "--allow-empty", "-m", "two", cwd=projects / "notes")
+    push = run(a["push"].run, "notes")
+    assert push.returncode == 1 and "notes is read only" in push.stdout
+    every = run(a["push-all"].run)
+    assert every.returncode == 0 and "== notes" not in every.stdout and "Nothing to push." in every.stdout
+    assert subprocess.run(["git", "push"], cwd=projects / "notes", capture_output=True).returncode != 0
+    assert git("log", "--format=%s", "main", cwd=origin).split() == ["one"]
+    # Pull still fetches from its url.
+    git(*who, "-C", str(tmp_path), "clone", "-q", str(origin), "other", cwd=tmp_path)
+    git(*who, "commit", "--allow-empty", "-m", "elsewhere", cwd=tmp_path / "other")
+    git("push", "-q", "origin", "HEAD:main", cwd=tmp_path / "other")
+    git("reset", "-q", "--hard", "origin/main", cwd=projects / "notes")
+    pull = run(a["pull"].run, "notes")
+    assert pull.returncode == 0, pull.stderr
+    assert git("log", "-1", "--format=%s", cwd=projects / "notes").strip() == "elsewhere"
+
+    back = run(a["read-write"].run, "notes")
+    assert back.returncode == 0 and "read and write again" in back.stdout
+    assert not any(kind == "pushurl" for _, kind, _ in remotes())
+    assert run(a["read-write"].run, "notes").stdout.strip() == "notes is already read and write."
+    git(*who, "commit", "--allow-empty", "-m", "three", cwd=projects / "notes")
+    assert run(a["push"].run, "notes").returncode == 0
+    assert git("log", "-1", "--format=%s", "main", cwd=origin).strip() == "three"
+
+
+def test_a_push_address_set_by_hand_is_left_to_whoever_set_it(tmp_path):
+    home, projects, run = _home_with_projects(tmp_path, {"site": "git@github.com:me/site.git"})
+    subprocess.run(["git", "-C", str(projects / "site"), "remote", "set-url", "--push", "origin", "git@github.com:me/mirror.git"], check=True)
+    a = tool.load()["git"].actions
+
+    refused = run(a["read-only"].run, "site")
+    assert refused.returncode == 1 and "an address of its own, set by hand" in refused.stdout
+    assert run(a["read-write"].run, "site").stdout.strip() == "site is already read and write."
+    got = subprocess.run(["git", "-C", str(projects / "site"), "config", "--get-all", "remote.origin.pushurl"],
+                         capture_output=True, text=True).stdout.split()
+    assert got == ["git@github.com:me/mirror.git"]
+    # No remote at all: nothing to make read only yet.
+    subprocess.run(["git", "init", "-q", str(projects / "bare")], check=True)
+    none = run(a["read-only"].run, "bare")
+    assert none.returncode == 1 and "has no remote yet" in none.stdout
 
 
 def test_every_installer_is_for_a_program_the_overview_detects():
@@ -937,6 +1009,7 @@ def test_an_action_is_on_its_card_in_a_settings_dialog_or_in_keys():
     git = tool.load()["git"].actions
     assert {a.id: (a.target, a.place) for a in git.values() if a.place != "card" or a.target == "key"} == {
         "own-key": ("project", "settings"), "machine-key": ("project", "settings"), "delete-project": ("project", "settings"),
+        "read-only": ("project", "settings"), "read-write": ("project", "settings"),
         "account-key": (None, "keys"), "key-on-host": (None, "keys"), "label-key": (None, "keys"), "delete-key": ("key", "card")}
 
 

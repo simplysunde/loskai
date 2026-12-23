@@ -5,6 +5,8 @@ import {
   ArrowUpFromLine,
   Download,
   KeyRound,
+  Lock,
+  LockOpen,
   LogIn,
   Play,
   PlugZap,
@@ -76,6 +78,8 @@ const SYMBOLS: Record<string, LucideIcon> = {
   "git.delete-key": Trash2,
   "git.own-key": KeyRound,
   "git.machine-key": Undo2,
+  "git.read-only": Lock,
+  "git.read-write": LockOpen,
 };
 
 // `fallback`: for an action with no symbol of its own — a play button, or a plus for one

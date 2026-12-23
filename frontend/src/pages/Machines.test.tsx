@@ -179,6 +179,8 @@ const TOOLS = [
       { id: "delete-key", label: "Delete", description: "Delete it.", target: "key", ask: null, confirm: "Its file goes for good.", session: false, run: "rm" },
       { id: "own-key", label: "Own key", description: "Its own key.", target: "project", ask: null, confirm: null, session: false, place: "settings", run: "ssh-keygen" },
       { id: "machine-key", label: "Machine's key", description: "The machine's again.", target: "project", ask: null, confirm: null, session: false, place: "settings", run: "git config --unset core.sshCommand" },
+      { id: "read-only", label: "Read only", description: "Only pull it.", target: "project", ask: null, confirm: null, session: false, place: "settings", run: "git config remote.origin.pushurl no-push" },
+      { id: "read-write", label: "Read and write", description: "Pull and push.", target: "project", ask: null, confirm: null, session: false, place: "settings", run: "git config --unset-all remote.origin.pushurl" },
       { id: "delete-project", label: "Delete project", description: "Delete its folder.", target: "project", ask: null, confirm: "Its folder goes from this machine.", confirm_name: true, session: false, place: "settings", automatic: true, run: "rm -rf" },
     ],
     settings: [
@@ -2059,6 +2061,78 @@ test("while a session runs in a project, Delete project waits, with that session
   expect(within(site).getByRole("button", { name: "Session" })).toBeInTheDocument();
   expect(within(site).getByRole("button", { name: "End" })).toBeInTheDocument();
   expect(within(site).getByRole("button", { name: "Delete project" })).toBeDisabled();
+});
+
+test("a read-only project's Push is greyed, saying why, and its cog makes it read and write again", async () => {
+  sshSetUp();
+  const push = { id: "push", label: "Push", description: "Send it.", target: "project", ask: null, confirm: null, run: "git push" };
+  toolsReply = TOOLS.map((t) => (t.id === "git" ? { ...t, actions: [...t.actions, push] } : t));
+  facts = {
+    ...FACTS,
+    remotes: [
+      { path: "projects/site", module: "", remote: "origin", kind: "url", url: "git@github.com:me/site.git" },
+      { path: "projects/blog", module: "", remote: "origin", kind: "url", url: "git@forgejo.lan:me/blog.git" },
+      { path: "projects/blog", module: "", remote: "origin", kind: "pushurl", url: "no-push" },
+    ],
+  };
+  renderPage("/machines/nas/tools");
+  const tools = await screen.findByRole("region", { name: "Tools" });
+  const rowOf = (name: string) =>
+    within(tools).getAllByText(name).map((el) => el.closest("li") as HTMLElement).find((li) => li && within(li).queryByRole("button", { name: "Pull" }))!;
+  await within(tools).findByRole("button", { name: "Project settings for blog" });
+
+  const blog = rowOf("blog");
+  expect(blog).toHaveTextContent("main · read only ·");
+  expect(within(blog).getByRole("button", { name: "Pull" })).not.toHaveAttribute("aria-disabled");
+  const greyed = within(blog).getByRole("button", { name: "Push" });
+  expect(greyed).toHaveAttribute("aria-disabled", "true");
+  fireEvent.click(greyed);
+  expect(await screen.findByText("Read only: it pulls, and pushes nothing. Its cog changes that.")).toBeInTheDocument();
+  expect(screen.queryByText(/action=push&target=blog/)).toBeNull();
+  // site still pushes.
+  expect(within(rowOf("site")).getByRole("button", { name: "Push" })).not.toHaveAttribute("aria-disabled");
+  expect(rowOf("site")).not.toHaveTextContent("read only");
+
+  fireEvent.click(within(tools).getByRole("button", { name: "Project settings for blog" }));
+  const settings = await screen.findByRole("dialog", { name: "Project settings for blog" });
+  expect(within(settings).getByLabelText("Access")).toHaveTextContent("Read only: it pulls, and pushes nothing.");
+  // One button, in its section — not among the Actions.
+  expect(within(settings).queryByRole("button", { name: /Make it read only/ })).toBeNull();
+  expect(within(settings).queryByText("Actions")).toBeNull();
+  fireEvent.click(within(settings).getByRole("button", { name: /Make it read and write/ }));
+  expect(await screen.findByText("shell at /api/ssh/machines/nas/terminal?tool=git&action=read-write&target=blog")).toBeInTheDocument();
+});
+
+test("a project's cog makes it read only — not before it has a remote, nor where its push address was set by hand", async () => {
+  sshSetUp();
+  facts = {
+    ...FACTS,
+    remotes: [
+      { path: "projects/site", module: "", remote: "origin", kind: "url", url: "git@github.com:me/site.git" },
+      { path: "projects/site", module: "", remote: "origin", kind: "pushurl", url: "git@github.com:me/mirror.git" },
+    ],
+  };
+  renderPage("/machines/nas/tools");
+  const tools = await screen.findByRole("region", { name: "Tools" });
+
+  fireEvent.click(await within(tools).findByRole("button", { name: "Project settings for site" }));
+  const site = await screen.findByRole("dialog", { name: "Project settings for site" });
+  expect(within(site).getByLabelText("Access")).toHaveTextContent("Pushes to an address of its own (remote.origin.pushurl), set by hand.");
+  expect(within(site).queryByRole("button", { name: /Make it read/ })).toBeNull();
+  fireEvent.click(within(site).getByRole("button", { name: "Cancel" }));
+
+  // blog has no remote here.
+  fireEvent.click(within(tools).getByRole("button", { name: "Project settings for blog" }));
+  const blog = await screen.findByRole("dialog", { name: "Project settings for blog" });
+  expect(within(blog).getByLabelText("Access")).toHaveTextContent("Read and write: it pulls and pushes.");
+  expect(within(blog).getByRole("button", { name: /Make it read only/ })).toHaveAttribute("aria-disabled", "true");
+  cleanup();
+
+  facts = { ...FACTS, remotes: [{ path: "projects/blog", module: "", remote: "origin", kind: "url", url: "git@forgejo.lan:me/blog.git" }] };
+  renderPage("/machines/nas/tools");
+  fireEvent.click(await within(await screen.findByRole("region", { name: "Tools" })).findByRole("button", { name: "Project settings for blog" }));
+  fireEvent.click(within(await screen.findByRole("dialog", { name: "Project settings for blog" })).getByRole("button", { name: /Make it read only/ }));
+  expect(await screen.findByText("shell at /api/ssh/machines/nas/terminal?tool=git&action=read-only&target=blog")).toBeInTheDocument();
 });
 
 test("a project whose remote is over HTTP: no SSH key is used, which its overrides say, the button greyed", async () => {

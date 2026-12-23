@@ -74,6 +74,8 @@ actions:
     run: >-
       cd "$PROJECTS/$1" || exit 1;
       git remote | grep -q . || { echo "$1 has no remote yet: set its Remote under its cog, Project settings."; exit 1; };
+      [ "$(git config --get remote.origin.pushurl)" = no-push ] &&
+      { echo "$1 is read only: it pulls, and pushes nothing. Its cog, Project settings, changes that."; exit 1; };
       if git rev-parse -q --verify '@{u}' >/dev/null 2>&1 || ! git remote get-url origin >/dev/null 2>&1;
       then git push; else git push -u origin HEAD; fi
   terminal:
@@ -103,8 +105,11 @@ actions:
       echo "Made $1 its own key, with no passphrase:"; fi;
       git config --local core.sshCommand "ssh -i '$k' -o IdentitiesOnly=yes" || exit 1;
       echo; cat "$k.pub"; echo;
-      echo "Add it to the repository's Deploy keys (its Settings › Deploy keys), with write";
-      echo "access to push. From now on git uses only this key for $1.";
+      if [ "$(git config --get remote.origin.pushurl)" = no-push ];
+      then echo "Add it to the repository's Deploy keys (its Settings › Deploy keys), without write";
+      echo "access: $1 is read only. From now on git uses only this key for $1.";
+      else echo "Add it to the repository's Deploy keys (its Settings › Deploy keys), with write";
+      echo "access to push. From now on git uses only this key for $1."; fi;
       case "$(git remote get-url origin 2>/dev/null)" in http*) echo;
       echo "Its remote is over HTTPS, where no key is used: git remote set-url origin git@host:owner/repo.git";; esac
   machine-key:
@@ -118,6 +123,35 @@ actions:
       if [ $s = 5 ]; then echo "$1 already uses the machine's key."; exit 0; fi; [ $s = 0 ] || exit $s;
       echo "$1 uses the machine's key again.";
       [ -f ~/.ssh/deploy_$1 ] && echo "Its own key stays, in Keys: Give it its own key takes it up again; Delete there when done with it."; exit 0
+  # Read only: its origin's push address is `no-push`, which isn't a repository, so git
+  # refuses every push from the clone — the page's, Push all's, the terminal's, Claude's —
+  # and Pull goes on fetching from its url. Kept in the clone, nothing in Loskai: the
+  # overview reads it back with the remotes (`ssh.ts` `projectAccess`). A push address of
+  # its own, set by hand, is left to whoever set it.
+  read-only:
+    label: Read only
+    description: Only pull this project here — git refuses a push from it.
+    target: project
+    session: false
+    place: settings
+    run: >-
+      cd "$PROJECTS/$1" || exit 1;
+      git remote get-url origin >/dev/null 2>&1 || { echo "$1 has no remote yet: set its Remote first."; exit 1; };
+      case "$(git config --local --get-all remote.origin.pushurl)" in
+      "") ;; no-push) echo "$1 is already read only."; exit 0;;
+      *) echo "$1 pushes to an address of its own, set by hand (remote.origin.pushurl): left as it is."; exit 1;; esac;
+      git config --local remote.origin.pushurl no-push || exit 1;
+      echo "$1 is read only: Pull brings it up to date, and git refuses a push from it."
+  read-write:
+    label: Read and write
+    description: Pull and push this project again.
+    target: project
+    session: false
+    place: settings
+    run: >-
+      git -C "$PROJECTS/$1" config --local --unset-all remote.origin.pushurl '^no-push$'; s=$?;
+      if [ $s = 5 ]; then echo "$1 is already read and write."; exit 0; fi; [ $s = 0 ] || exit $s;
+      echo "$1 is read and write again: Push sends its commits to its remote."
   # The project's folder, from the foot of its settings. The page's confirm says what would
   # go with it — commits not pushed, changes not committed, no remote — as the overview last
   # read it; this refuses only while Claude or its session runs in it. Its own key stays.
@@ -150,12 +184,13 @@ actions:
     label: Push all
     description: >-
       Push every project with commits its remote doesn't have yet, as of the last fetch —
-      and any without an upstream, which says so.
+      and any without an upstream, which says so. A read-only one is left alone.
     automatic: true
     run: >-
       cd "$PROJECTS" 2>/dev/null || { echo "No projects folder yet."; exit 0; };
       s=0; n=0; for g in */.git; do [ -e "$g" ] || continue; d=${g%/.git};
       git -C "$d" remote | grep -q . || continue;
+      [ "$(git -C "$d" config --get remote.origin.pushurl)" = no-push ] && continue;
       [ "$(git -C "$d" rev-list --count '@{u}..HEAD' 2>/dev/null)" = 0 ] && continue;
       n=1; printf '\n== %s\n' "$d"; git -C "$d" push || s=1; done;
       [ $n = 1 ] || echo "Nothing to push."; exit $s

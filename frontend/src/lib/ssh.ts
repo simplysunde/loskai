@@ -263,6 +263,19 @@ export function usesOfKey(facts: Facts, uses: Map<string, KeyUse[]> | null, name
   return found.length === 0 && facts.ssh_match_exec ? null : found;
 }
 
+// What a project's own origin pushes to, as the overview read it from the clone: "write"
+// (its url, git's default), "read" (Git's Read only made its push address `no-push`, so git
+// refuses every push), "own" (a push address set by hand, left to whoever set it), or null
+// where the remotes can't be said (a status line before v12).
+export const NO_PUSH = "no-push";
+
+export function projectAccess(facts: Facts, path: string): "write" | "read" | "own" | null {
+  if (!facts.remotes) return null;
+  const push = facts.remotes.filter((r) => r.path === path && r.module === "" && r.remote === "origin" && r.kind === "pushurl");
+  if (push.length === 0) return "write";
+  return push.every((r) => r.url === NO_PUSH) ? "read" : "own";
+}
+
 export interface Facts {
   ok: boolean;
   error?: string;

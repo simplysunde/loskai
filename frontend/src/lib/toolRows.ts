@@ -1,5 +1,5 @@
 import { formatAgo } from "./format";
-import { tailscaleState, tailscaleStatus, type Facts, type SshStatus } from "./ssh";
+import { projectAccess, tailscaleState, tailscaleStatus, type Facts, type SshStatus } from "./ssh";
 import { applies, isOnCard, withPrograms, type Tool, type ToolAction, type ToolRun, type TargetKind } from "./tools";
 
 // What a tool's card and page list, from a machine's overview — the rows of each kind of
@@ -10,14 +10,18 @@ export type ToolStart = (run: ToolRun, action?: ToolAction, onResult?: (ok: bool
 
 // A row a tool's card lists, for its actions on that kind of target: `detail` on a card,
 // under its name; `cells` in a table, under COLUMNS (an empty one says nothing); `tag`
-// beside its name in either.
+// beside its name in either; `refused` the buttons greyed on it, by `tool.action`, and why.
 interface Row {
   name: string;
   detail: string;
   title?: string;
   cells: string[];
   tag?: string;
+  refused?: Record<string, string>;
 }
+
+// Why a read-only project's Push is greyed.
+export const READ_ONLY_REASON = "Read only: it pulls, and pushes nothing. Its cog changes that.";
 
 // A table's columns for each kind of row, after its name — Projects' tables. A kind with
 // none here has cells that say what they are.
@@ -72,13 +76,16 @@ function rowsOf(kind: TargetKind, facts: Facts, folder: string): Row[] | null {
       const changes = [p.ahead ? `${p.ahead} to push` : null, p.dirty ? "uncommitted changes" : null].filter(Boolean);
       const committed = p.committed ? formatAgo(p.committed) : null;
       const claude = p.claude ? formatAgo(p.claude) : null;
+      const readOnly = projectAccess(facts, p.path) === "read";
       return {
         name: p.name,
-        detail: [branch, ...changes, committed ? `committed ${committed}` : "no commits", claude && `Claude ${claude}`]
+        detail: [branch, readOnly ? "read only" : null, ...changes, committed ? `committed ${committed}` : "no commits", claude && `Claude ${claude}`]
           .filter(Boolean)
           .join(" · "),
         title: p.subject ? `Last commit: ${p.subject}` : undefined,
         cells: [branch, changes.join(", "), committed ?? "no commits", claude ?? ""],
+        tag: readOnly ? "read only" : undefined,
+        refused: readOnly ? { "git.push": READ_ONLY_REASON } : undefined,
       };
     });
   }

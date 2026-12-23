@@ -607,6 +607,21 @@ itself.
 **Back to the machine's key**, in the same place, undoes it. The button waits while the
 project has no remote over SSH: over HTTPS no SSH key is used.
 
+**Keep a project read only**
+
+For a project the machine only reads, such as a copy of one worked on elsewhere:
+
+1. On the project's row, click the cog (**Project settings**), then **Make it read only**.
+   The row says **read only**, and its **Push** is greyed.
+
+**Pull** goes on working, and **Push all** leaves the project out. Git refuses a push from
+it in a terminal too, so Claude can't push it either. Its own key can then go on the
+repository without write access. **Make it read and write**, in the same place, undoes it.
+The button waits until the project has a **Remote**.
+
+A clone made in a terminal is the same: Loskai reads this from the clone, so
+`git remote set-url --push origin no-push` there makes it read only too.
+
 A project's own **Name** and **Email** are in **Project settings** too, kept in that clone
 only. Empty, the card's apply; while one is set, or its own key, the cog is teal.
 

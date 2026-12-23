@@ -341,7 +341,7 @@ export function ProjectTables({ ctx, only = "" }: { ctx: ToolContext; only?: str
               })}
               <td className="px-2.5 py-1 max-sm:ml-auto">
                 <span className="flex flex-wrap items-center justify-end gap-1 sm:flex-nowrap">
-                  <RowButtons here={here} kind={kind} name={r.name} onRun={ctx.onRun} facts={ctx.facts} />
+                  <RowButtons here={here} kind={kind} name={r.name} onRun={ctx.onRun} facts={ctx.facts} refused={r.refused} />
                   {here
                     .filter((t) => rowSettingsOf(t, kind).length > 0)
                     .map((t) => (
