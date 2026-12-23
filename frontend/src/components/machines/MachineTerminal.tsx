@@ -97,9 +97,18 @@ export function MachineTerminal({
     },
   });
 
-  // Asked once the key is open, before anything runs.
+  // Asked once the key is open, before anything runs — once: the dev build's StrictMode runs
+  // this twice before `isIdle` turns, and a second answer remounts the terminal, opening a
+  // second session that runs the action again. Cleared to ask anew, after an unlock.
+  const asked = useRef(false);
+  const again = () => {
+    asked.current = false;
+    prepare.reset();
+  };
   useEffect(() => {
-    if (stage === "preparing" && prepare.isIdle) prepare.mutate(undefined);
+    if (stage !== "preparing" || !prepare.isIdle || asked.current) return;
+    asked.current = true;
+    prepare.mutate(undefined);
   }, [stage, prepare]);
 
   // Locked — at the start, or the terminal closed because it locked meanwhile: your password,
@@ -111,6 +120,7 @@ export function MachineTerminal({
     void requestUnlock().then((ok) => {
       asking.current = false;
       if (!ok) return onClose();
+      asked.current = false;
       prepare.reset();
       setStage(run ? "preparing" : "terminal");
       setSession((n) => n + 1);
@@ -144,7 +154,7 @@ export function MachineTerminal({
             }}
             onClosed={(code, reason) => {
               if (code === LOCKED) {
-                prepare.reset();
+                again();
                 setStage("unlock");
               } else if (ended?.phase === "failed") {
                 // Enter, after reading why: it is done with.
@@ -223,7 +233,7 @@ export function MachineTerminal({
           onOutput={run ? (text) => { tail.current = (tail.current + text).slice(-400); } : undefined}
           onClosed={(code) => {
             if (code === LOCKED) {
-              prepare.reset();
+              again();
               setStage("unlock");
             } else if (code === ENDED && (prepared?.automatic || PROMPT.test(plain(tail.current)))) {
               // "Enter closes this", pressed. Anything else stays, saying why it closed.

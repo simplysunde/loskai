@@ -1,3 +1,4 @@
+import { StrictMode } from "react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { fireEvent, render, screen, within } from "@testing-library/react";
 import { afterEach, expect, test, vi } from "vitest";
@@ -95,7 +96,7 @@ test("a session the server closes as locked brings the password back", async () 
 
 type Reply = { status?: number; body: unknown };
 
-function renderRun(replies: Reply[], run = { tool: "system", action: "update", title: "Update" }) {
+function renderRun(replies: Reply[], run = { tool: "system", action: "update", title: "Update" }, strict = false) {
   const calls: { path: string; body: unknown }[] = [];
   vi.stubGlobal(
     "fetch",
@@ -108,12 +109,13 @@ function renderRun(replies: Reply[], run = { tool: "system", action: "update", t
   );
   const onClose = vi.fn();
   const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
-  render(
+  const page = (
     <QueryClientProvider client={client}>
       <MachineTerminal machine={{ id: "nas", name: "nas" }} sshKey={KEY} run={run} onClose={onClose} />
       <UnlockPrompt />
-    </QueryClientProvider>,
+    </QueryClientProvider>
   );
+  render(strict ? <StrictMode>{page}</StrictMode> : page);
   return { calls, onClose };
 }
 
@@ -147,6 +149,20 @@ test("an automatic run asks for sudo's password, checked before its terminal ope
 
   sessions[sessions.length - 1].onClosed?.(1000, "");
   expect(onClose).toHaveBeenCalled();
+});
+
+test("a run is got ready once, so one terminal opens — in the dev build's StrictMode too", async () => {
+  const { calls } = renderRun(
+    [{ body: { automatic: true, needs_password: false, ticket: null } }, { body: { automatic: true, needs_password: false, ticket: null } }],
+    { tool: "git", action: "push", target: "site", title: "Push" } as never,
+    true,
+  );
+
+  expect(await screen.findByText(/shell at .*tool=git&action=push&target=site$/)).toBeInTheDocument();
+  await new Promise((r) => setTimeout(r, 50));
+  // A second answer would remount the terminal, opening a second session on the machine.
+  expect(calls).toHaveLength(1);
+  expect(new Set(sessions.map((s) => s.url)).size).toBe(1);
 });
 
 test("a run sudo needs no password for opens at once; one that isn't automatic stays open when it ends", async () => {
