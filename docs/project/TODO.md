@@ -4,8 +4,9 @@
 
 **Read this when** you want what is being built now, or the backlog.
 
-**Now:** **Phase 64** (below) — a key for a git site in one dialog — is done on 2026-11-21;
-its check on codebox and Sunde's Forgejo is left.
+**Now:** **Phase 64** (below) — a key for a git site in one dialog — is done on 2026-11-21,
+and checked on Sunde's machines (the SSH log, 2026-12-23: account keys made and tested on
+codebox, throne and lab-dev, then cloned and pushed with over SSH).
 **Phase 63** (below) — choosing a setup, then following it, in the install guide
 and the README — is done on 2026-11-20. **Phase 60** (below) — the user pages rewritten task-first, one page per pass — is
 done on 2026-11-18, every guide followed on the demo homelab where it could be; what wasn't
@@ -675,8 +676,9 @@ whether a platform takes it is a test.
       in a line, and the one button that changes it
 - [ ] 56f Live: on Sunde's machines, through the page — codebox's keys checked (its
       `simplysunde-site` gets in on GitHub; `id_ed25519`, made the same day and unused,
-      deleted). Left: lab-dev and proxmox; Own key on a project with an SSH remote, and Add
-      to repository from there
+      deleted). From the SSH log, 2026-12-23: lab-dev's account key made, tested and cloned
+      with; Own key and Machine's key on codebox's projects (2026-12-20/21), each project
+      then on its own deploy key. Left: proxmox, which has no git projects — may not apply
 - [ ] 56g The key buttons are Git's tool's actions, so a machine without git lists its keys
       without them — a tool of their own when a machine needs it, not before
 
@@ -699,10 +701,12 @@ what nothing about a tool stores.
       own tmux sessions — and each project with its git, its Claude session, and Git's and
       Claude Code's buttons, run in that machine's terminal; each machine's overview read
       while it is open, none holding up another (`ProjectsOverview`)
-- [ ] 55b Live: on Sunde's machines, through the page — Projects and Update all. So far
+- [x] 55b Live: on Sunde's machines, through the page — Projects and Update all. So far
       (2026-11-14): Update all on four apt machines, root's and the rule's; New project on
-      codebox (folder, `git init`, Claude's conversation started). Left: Clone, and Projects'
-      own buttons
+      codebox (folder, `git init`, Claude's conversation started). The rest, read from the
+      SSH log on 2026-12-23: Clone on codebox and lab-dev over SSH, Delete project, Push all,
+      and the projects' Push, Pull, Start, Attach and sessions in daily use. Pull all is the
+      one never run
 - [x] 55c Asked after 55a (Sunde): Projects in a row above the table rather than beside Name a
       machine, with **Update all** — System's Update on every set-up machine, one after
       another (`UpdateAll`)
