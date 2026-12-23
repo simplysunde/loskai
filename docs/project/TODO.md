@@ -39,21 +39,13 @@ visible without unpacking a phase back out. The checklists stay in
 - **A tool setting's value is written to the SSH log** (`write_setting`) — fine for Git's name
   and email, the only settings today. A setting that holds a secret needs a `secret` flag in
   the tool schema that keeps its value out. From the 2026-11-05 review.
-- **Live checks on Sunde's machines, from Phases 34–44** — each with its context in its
-  phase in [`todo-archive.md`](todo-archive.md). First **Install again** on each machine
-  (status line v10; the overview says which are behind). Then:
-  - the Proxmox host and a Docker LXC: the overview, `BASE_SERVICES` tuned (34); name a
-    guest from its row, route a service from one (43c)
-  - codebox: the overview; Update and a row action, on the Proxmox host too; its dialog —
-    change a field, check the banner and the SSH entry (34)
-  - Tailscale: log a machine in, its address in the overview and its card (34); share the
-    LAN from the tool on codebox and from the recipe, open a routed name from a phone (44c)
-  - Claude Code on codebox: `/login` in a tmux session, the projects folder (`~/loskai`), a
-    project opened from the phone app (34)
-  - updates: Allow updates without a password where wanted (34); Update on a machine whose
-    sudo asks for a password (36)
-  - route a service from a machine's running list and open it, then `make demo` again (42d —
-    docker and proxmox were reinstalled on 2026-11-11; routing one is left)
+- **Live checks on Sunde's machines, from Phases 34–44** — taken as done on 2026-12-23,
+  on Sunde's word from using them day to day ("I think all of theses work for now"), not a
+  check run step by step: the Proxmox host and a Docker LXC (34, 43c), codebox's overview
+  and actions (34), Tailscale's sharing opened from a phone (44c), Claude Code from the
+  phone app (34), Update where sudo asks for a password (34, 36), and a route from a
+  machine's running list (42d). The checklists, unticked, stay in
+  [`todo-archive.md`](todo-archive.md); a bug found in one reopens it here.
 - **Phase 28's last check — Sunde's Bambuddy reinstall**, then clearing the migration's
   fallbacks; the steps are in Phase 28 in [`todo-archive.md`](todo-archive.md).
 - **Phase 29's last check — the Docker daemon restarted mid-run**, the next time one happens
