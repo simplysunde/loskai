@@ -45,12 +45,12 @@ test("routed docker row: remove-route, private, and delete are all available", (
       onDelete={onDelete}
     />,
   );
-  fireEvent.click(screen.getByRole("button", { name: "Remove route (keep the instance)" }));
+  fireEvent.click(screen.getByRole("button", { name: "Remove route" }));
   expect(onRemoveRoute).toHaveBeenCalledOnce();
   fireEvent.click(screen.getByRole("button", { name: "Public on dashboard" }));
   expect(onTogglePrivate).toHaveBeenCalledOnce();
   // docker instances can now be deleted like any other
-  fireEvent.click(screen.getByRole("button", { name: "Delete instance" }));
+  fireEvent.click(screen.getByRole("button", { name: "Delete" }));
   expect(onDelete).toHaveBeenCalledOnce();
 });
 
@@ -67,7 +67,7 @@ test("external routed row can be deleted; unrouted row shows Assign", () => {
   const { rerender } = render(
     <ServiceTable rows={[row({ type: "external" })]} onDelete={onDelete} onAssign={onAssign} />,
   );
-  fireEvent.click(screen.getByRole("button", { name: "Delete instance" }));
+  fireEvent.click(screen.getByRole("button", { name: "Delete" }));
   expect(onDelete).toHaveBeenCalledOnce();
 
   rerender(

@@ -149,8 +149,8 @@ export function Docker() {
         }}
         onConfirm={() => removeContainer && removeMut.mutate(removeContainer)}
       >
-        Remove <span className="font-medium text-slate-200">{removeContainer?.name}</span>? This
-        force-removes the container.
+        Remove <span className="font-medium text-slate-200">{removeContainer?.name}</span>? It is
+        stopped first if it is running. Its volumes stay.
       </ConfirmDialog>
 
       <ConfirmDialog
@@ -168,7 +168,7 @@ export function Docker() {
       >
         Remove the {removeProject?.containers.length} containers of{" "}
         <span className="font-medium text-slate-200">{removeProject?.name}</span>? They are
-        force-removed; its compose files are not Loskai's and stay where they are
+        stopped and removed. Its compose files stay where they are
         {removeProject?.containers[0]?.compose_dir && (
           <>
             {" "}

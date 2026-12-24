@@ -32,8 +32,17 @@ and agreed to all of them ("I agree").
 - **"New account key hidden beside an unlabelled key" is dropped.** Phase 64 replaced that
   button with **Add SSH key**, which is always there.
 
-Left from the list: the sweep of dialogs that say what happens underneath, as a
-before-and-after list for Sunde first.
+- **The dialogs that said what happens underneath say what it means for the reader.**
+  Sunde approved a before-and-after list ("Yes, it looks good"): Turn off SSH ("Loskai can
+  no longer log in to it: no terminal, tools or overview until SSH is set up again"),
+  Remove route ("*name* stops answering. Its row stays"), Delete on a Routing row (titled
+  with the row's name; "stops answering" only when it has a route, since a link's address
+  is the service's own), Remove container and a project's containers ("stopped", not
+  "force-removed"; a container's volumes stay), Reset rewrites' help, and Delete key. The
+  row's icons lost the code's word too: **Remove route** and **Delete**, where they said
+  "keep the instance" and "Delete instance". Left as they were, already the reader's:
+  Delete machine, Delete stack, Delete volume, Remove user, Clear all DNS rewrites, and the
+  tools' confirms.
 
 ## 2026-12-23 — A read-only project is kept in the clone
 

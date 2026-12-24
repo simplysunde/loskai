@@ -5,6 +5,8 @@ in [`HISTORY.md`](docs/project/HISTORY.md).
 
 ## Unreleased
 
+- **Confirm dialogs say what the action means for you**: Turn off SSH, Remove route, a
+  Routing row's Delete and Docker's Remove said which keys, rewrites and entries go.
 - **Picking Proxmox in Add route ticks Backend speaks HTTPS**: its web UI answers nothing
   else, so the route made from that pick didn't open.
 - **A tmux session of your own named `claude-…` is listed**: tmux's card hid every session

@@ -1,4 +1,4 @@
-import { fireEvent, screen, waitFor } from "@testing-library/react";
+import { fireEvent, screen, waitFor, within } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 import { expect, test, vi } from "vitest";
 
@@ -96,11 +96,14 @@ test("a delete that fails says why in its dialog, which stays open", async () =>
   failing("DELETE", "/api/instances/adguard", "Caddy is unreachable");
   renderPage();
 
-  fireEvent.click(await screen.findByTitle("Delete instance"));
-  fireEvent.click(screen.getByRole("button", { name: "Delete" }));
+  fireEvent.click(await screen.findByTitle("Delete"));
+  const dialog = screen.getByRole("dialog");
+  // What it means for the reader: the name stops answering — not which route or rewrite goes.
+  expect(dialog).toHaveTextContent("It goes from Loskai, and adguard.example.no stops answering. The service itself isn't affected.");
+  fireEvent.click(within(dialog).getByRole("button", { name: "Delete" }));
 
   expect(await screen.findByText("Caddy is unreachable")).toBeInTheDocument();
-  expect(screen.getByRole("heading", { name: "Delete instance" })).toBeInTheDocument();
+  expect(screen.getByRole("heading", { name: "Delete AdGuard?" })).toBeInTheDocument();
 });
 
 test("a row action that fails says so above the table", async () => {
@@ -243,6 +246,6 @@ test("what a removed container left isn't called a route: a link is listed too",
   renderPage();
 
   expect(await screen.findByText("1 left from a removed container")).toBeInTheDocument();
-  expect(screen.getByText("Notes")).toBeInTheDocument();
-  expect(screen.getByRole("button", { name: "Delete" })).toBeInTheDocument();
+  const left = screen.getByText("Notes").closest("li")!;
+  expect(within(left).getByRole("button", { name: "Delete" })).toBeInTheDocument();
 });

@@ -298,7 +298,7 @@ On the route's row:
 - The broken link (**Remove route**) takes the name away and keeps the row, which then says
   **not routed**. Its **+** (**Assign a URL**) gives it a name again, and the chain
   (**Make a link**) makes it a link.
-- The trash (**Delete instance**) removes the row with its route and DNS rewrite.
+- The trash (**Delete**) removes the row with its route and DNS rewrite.
 
 None of them touches the service itself.
 

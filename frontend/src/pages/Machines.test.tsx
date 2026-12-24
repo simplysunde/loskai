@@ -613,12 +613,12 @@ test("a set-up machine's login is one row in its SSH dialog, the user and the po
   );
 });
 
-test("turning SSH off is confirmed first, saying what comes off the machine", async () => {
+test("turning SSH off is confirmed first, saying what it means: Loskai can no longer log in", async () => {
   sshSetUp();
   renderPage("/machines/nas");
 
   await turnOffSsh();
-  expect(screen.getByText(/Loskai's key and its sudo rule come off the machine/)).toBeInTheDocument();
+  expect(screen.getByText(/Loskai can no longer log in to it: no terminal, tools or overview/)).toBeInTheDocument();
   expect(calls.some((c) => c.path === "/api/machines")).toBe(false);
   fireEvent.click(screen.getByRole("button", { name: "Turn off" }));
 

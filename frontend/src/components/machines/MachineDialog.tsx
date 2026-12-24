@@ -374,8 +374,8 @@ export function MachineDialog({ id, section }: { id: string; section?: string })
         }}
       >
         {trusted
-          ? "Loskai's key and its sudo rule come off the machine — nothing else there changes — then its entry, user and port go, and its host key is forgotten."
-          : "Its entry goes, and with it the user and port."}
+          ? "Loskai can no longer log in to it: no terminal, tools or overview until SSH is set up again. Nothing else on the machine changes."
+          : "Its SSH user and port are forgotten."}
         {removeSsh.isError && (
           <span className="mt-2 block text-rose-400">
             {apiMessage(removeSsh.error, "Couldn't turn it off")}

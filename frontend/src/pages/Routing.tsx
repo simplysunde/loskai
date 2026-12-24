@@ -514,14 +514,13 @@ export function Routing() {
         }}
         onConfirm={() => confirmRemove && removeRoute.mutate(confirmRemove)}
       >
-        This removes the Caddy route and AdGuard rewrite for{" "}
-        <span className="font-medium text-slate-200">{confirmRemove?.fqdn}</span>. The
-        instance is kept — you can re-assign it later.
+        <span className="font-medium text-slate-200">{confirmRemove?.fqdn}</span> stops
+        answering. Its row stays, so you can give it a URL again.
       </ConfirmDialog>
 
       <ConfirmDialog
         open={confirmDelete !== null}
-        title="Delete instance"
+        title={`Delete ${confirmDelete?.name ?? ""}?`}
         destructive
         confirmLabel="Delete"
         pending={deleteInstance.isPending}
@@ -532,9 +531,14 @@ export function Routing() {
         }}
         onConfirm={() => confirmDelete && deleteInstance.mutate(confirmDelete)}
       >
-        This deletes{" "}
-        <span className="font-medium text-slate-200">{confirmDelete?.name}</span> entirely,
-        including its route and DNS rewrite. The service it points to isn't affected.
+        It goes from Loskai
+        {confirmDelete?.routed && confirmDelete.fqdn && (
+          <>
+            , and <span className="font-medium text-slate-200">{confirmDelete.fqdn}</span> stops
+            answering
+          </>
+        )}
+        . The service itself isn't affected.
       </ConfirmDialog>
     </div>
   );

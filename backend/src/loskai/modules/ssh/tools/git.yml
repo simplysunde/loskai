@@ -301,7 +301,7 @@ actions:
     target: key
     session: false
     confirm: >-
-      Its file goes for good. A project using it as its own goes back to the machine's key,
+      It is deleted for good. A project using it as its own goes back to the machine's key,
       and whatever logs in with it — a git platform, another computer — stops until it has
       another. GitHub or Forgejo still lists it until you take it off there.
     run: >-

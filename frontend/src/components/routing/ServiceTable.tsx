@@ -227,7 +227,7 @@ export function ServiceTable({
                       {row.routed && onRemoveRoute && (
                         <IconButton
                           busy={actionBusyId === row.id}
-                          title="Remove route (keep the instance)"
+                          title="Remove route"
                           onClick={() => onRemoveRoute(row)}
                         >
                           <Unlink className="h-3.5 w-3.5" />
@@ -236,7 +236,7 @@ export function ServiceTable({
                       {onDelete && (
                         <IconButton
                           busy={actionBusyId === row.id}
-                          title="Delete instance"
+                          title="Delete"
                           tone="danger"
                           onClick={() => onDelete(row)}
                         >

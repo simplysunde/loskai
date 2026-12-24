@@ -68,8 +68,8 @@ export function ClearRewrites() {
         <div className="min-w-0">
           <p className="text-xs font-medium text-slate-300">Reset rewrites</p>
           <p className="mt-0.5 text-xs text-slate-500">
-            Delete every DNS rewrite in AdGuard, then write Loskai's back from the
-            instance list. Use it when AdGuard carries rewrites from before Loskai.
+            Delete every DNS rewrite in AdGuard, then write Loskai's back, one per route
+            and machine. Use it when AdGuard carries rewrites from before Loskai.
           </p>
         </div>
         <button
