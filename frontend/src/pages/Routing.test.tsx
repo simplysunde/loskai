@@ -236,3 +236,13 @@ test("the DNS warnings are the routes': a machine's is in its own row on Machine
   expect(screen.getByText(/^plex\.example\.no has a route/)).toBeInTheDocument();
   expect(screen.queryByText(/^nas\.example\.no has a route/)).not.toBeInTheDocument();
 });
+
+test("what a removed container left isn't called a route: a link is listed too", async () => {
+  stubApi([ADGUARD_ROUTE]);
+  answering("GET", "/api/docker/orphans", [{ id: "notes", name: "Notes", container: "notes-app", subdomain: null }]);
+  renderPage();
+
+  expect(await screen.findByText("1 left from a removed container")).toBeInTheDocument();
+  expect(screen.getByText("Notes")).toBeInTheDocument();
+  expect(screen.getByRole("button", { name: "Delete" })).toBeInTheDocument();
+});

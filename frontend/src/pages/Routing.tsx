@@ -125,7 +125,7 @@ export function Routing() {
   const cleanupOrphan = useMutation({
     mutationFn: (o: Orphan) => api.del(`/api/docker/orphans/${o.id}`),
     onSuccess: invalidate,
-    ...reportsAs("Couldn't delete the orphaned route"),
+    ...reportsAs("Couldn't delete what the removed container left"),
   });
 
   const assign = useMutation({
@@ -391,8 +391,8 @@ export function Routing() {
           <div className="rounded-lg border border-rose-600/40 bg-rose-500/10 px-3 py-2 text-sm text-rose-200">
             <div className="mb-2 flex items-center gap-1.5 font-medium">
               <Unplug className="h-4 w-4" />
-              {orphans.data!.length} orphaned{" "}
-              {orphans.data!.length === 1 ? "route" : "routes"} — the container was removed
+              {orphans.data!.length} left from{" "}
+              {orphans.data!.length === 1 ? "a removed container" : "removed containers"}
             </div>
             <ul className="space-y-1">
               {orphans.data!.map((o) => (

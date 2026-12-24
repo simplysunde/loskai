@@ -13,6 +13,9 @@ and agreed to all of them ("I agree").
   record is on (`machine`), for the sidebar's dots; the banner never asked. A machine's DNS
   state is in its row on Machines, so it showed on two tabs, against "a status only on the
   tab that owns it".
+- **The orphans banner reads "N left from removed containers".** It lists every Docker
+  record whose container is gone, and a link or an unrouted one is no route. Words only:
+  the list and **Delete** are as they were.
 
 ## 2026-12-23 — A read-only project is kept in the clone
 

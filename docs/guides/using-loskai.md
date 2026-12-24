@@ -287,8 +287,8 @@ with. When one isn't online:
 reinstalled or unreachable.
 
 A banner under the pills lists the routes' DNS warnings; a machine's is in its row on
-**Machines**. Another lists each route whose container was
-removed, with **Delete** beside it.
+**Machines**. Another lists what removed containers left, a route, a link or a row with
+neither, with **Delete** beside each.
 
 ### Change or remove a route
 

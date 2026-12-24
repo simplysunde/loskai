@@ -5,6 +5,8 @@ in [`HISTORY.md`](docs/project/HISTORY.md).
 
 ## Unreleased
 
+- **What a removed container left is called that**: Routing's banner said "orphaned routes"
+  over rows that were links, or had no route at all.
 - **Routing's DNS warnings are the routes' only**: a machine's warning showed there too,
   besides its own row on **Machines**.
 - **A project can be read only**: its cog's **Make it read only** keeps it for pulling. Its
