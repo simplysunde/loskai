@@ -158,8 +158,9 @@ not held to that: their value can start with `-`.
 
 The key is `target`, not `on`: YAML reads `on:` as `true`. The rows a tool's card lists
 come from the overview (`rowsOf` in `lib/toolRows.ts`); the Running list's kinds stay on
-its rows. A tmux session another tool claims — named after an action's shared `session`,
-like `claude-site` — is listed on that tool's card, not tmux's.
+its rows. A tmux session another tool claims — the shared `session` of one of its rows,
+like `claude-site` for the project `site` — is listed on that tool's card, not tmux's. One
+only named like it (`claude-notes`, with no project `notes`) stays on tmux's.
 
 An action with neither is the machine's. On a card that lists rows, those sit at the
 list's foot, under the rows' buttons (Git's **Pull all** and **Push all**), and what asks

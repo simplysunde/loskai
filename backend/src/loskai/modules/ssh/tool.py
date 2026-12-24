@@ -782,8 +782,9 @@ def _tmux_name(name: str) -> str:
 
 def claim_sessions(facts: dict, tools: dict[str, Tool]) -> dict:
     """The overview with what its tmux sessions are, so the page never names one: each
-    session's `tool`, the one whose shared `session` it is (`claude-site` is Claude Code's),
-    else None; `live`, by tool and kind, the rows whose shared session is running —
+    session's `tool`, the one whose row's shared `session` it is (`claude-site` is Claude
+    Code's while there is a project `site`), else None — a `claude-notes` with no such
+    project is the user's own, and tmux's to list; `live`, by tool and kind, the rows whose shared session is running —
     `{"claude": {"project": ["site"]}}`; and `asks`, the same for those whose session is
     stopped at a question (the session's `asks`)."""
     sessions = facts.get("tmux") or []
@@ -794,14 +795,14 @@ def claim_sessions(facts: dict, tools: dict[str, Tool]) -> dict:
     shared = [(tool, a) for tool in tools.values() for a in tool.actions.values() if isinstance(a.session, str)]
     live: dict[str, dict[str, list[str]]] = {}
     asks: dict[str, dict[str, list[str]]] = {}
+    owner: dict[str, str] = {}
     for tool, a in shared:
+        for r in rows.get(a.target or "", []):
+            owner.setdefault(session_name(tool, a, r), tool.id)
         for found, among in ((live, names), (asks, asking)):
             hits = [r for r in rows.get(a.target or "", []) if session_name(tool, a, r) in among]
             if hits:
                 kinds = found.setdefault(tool.id, {})
                 kinds[a.target] = sorted(set(kinds.get(a.target, [])) | set(hits))
 
-    def owner(name: str) -> str | None:
-        return next((tool.id for tool, a in shared if name.startswith(_tmux_name(a.session) + "-")), None)
-
-    return {**facts, "tmux": [{**s, "tool": owner(s["name"])} for s in sessions], "live": live, "asks": asks}
+    return {**facts, "tmux": [{**s, "tool": owner.get(s["name"])} for s in sessions], "live": live, "asks": asks}

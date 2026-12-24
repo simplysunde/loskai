@@ -187,7 +187,6 @@ Loskai itself; Sunde: "Can you do the fixes before we proceed with trubleshootin
 
 **Seen, not taken up** (from the same reading — for Sunde to decide):
 
-- The tmux card hides a session of your own named `claude-…`.
 - **New account key** is hidden while an unlabelled `id_` key no remote uses exists, and
   Account keys says "None.".
 - Picking Proxmox from Add route's Machines list fills the prefix `pveproxy`, and leaves

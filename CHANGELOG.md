@@ -5,6 +5,9 @@ in [`HISTORY.md`](docs/project/HISTORY.md).
 
 ## Unreleased
 
+- **A tmux session of your own named `claude-…` is listed**: tmux's card hid every session
+  with that name, though only a project's is Claude Code's. One left from a deleted project
+  shows there too, to attach to or end.
 - **What a removed container left is called that**: Routing's banner said "orphaned routes"
   over rows that were links, or had no route at all.
 - **Routing's DNS warnings are the routes' only**: a machine's warning showed there too,

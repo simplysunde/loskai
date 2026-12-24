@@ -923,9 +923,10 @@ def test_the_overview_says_whose_each_session_is_and_which_rows_run():
 
     # Named as the run names it: a project's `.` is a `_` in tmux.
     assert view["live"] == {"claude": {"project": ["my.blog", "site"]}}
-    # A session left from a project no longer there is still Claude Code's, not the user's.
+    # A session is Claude Code's by its project, not by its name: `claude-gone` — the user's
+    # own, or left from a project no longer there — is tmux's to list, attach to and end.
     assert [(s["name"], s["tool"]) for s in view["tmux"]] == [
-        ("claude-site", "claude"), ("claude-my_blog", "claude"), ("claude-gone", "claude"), ("work", None)]
+        ("claude-site", "claude"), ("claude-my_blog", "claude"), ("claude-gone", None), ("work", None)]
     assert facts["tmux"][0] == {"name": "claude-site"}  # the cached overview is not changed in place
     assert tool.claim_sessions({"ok": True, "tmux": None, "projects": None}, tools)["live"] == {}
 

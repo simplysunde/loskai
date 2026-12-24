@@ -51,7 +51,8 @@ export function lostWith(ctx: ToolContext, name: string): string | null {
 }
 
 // The rows of each kind a card lists, from the overview: the sessions no tool claims — a
-// session `claude-site` is the Claude Code tool's, on its project, as the server says — and
+// session `claude-site` is the Claude Code tool's while it has a project `site`, as the
+// server says — and
 // the projects in the machine's projects folder (`~/projects`, `~`). The Running list's
 // kinds (service, container, lxc, vm) are on its own rows instead.
 function rowsOf(kind: TargetKind, facts: Facts, folder: string): Row[] | null {

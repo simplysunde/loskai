@@ -135,8 +135,8 @@ home folder), `branch` and `ahead` `null` where the row says `-`, `dirty` a bool
 `null` for `-` (and before v11), `""` for `+`.
 
 **What the sessions are** is added after reading, not by the machine: `tool.claim_sessions`
-gives each tmux session its `tool` — the one whose shared `session` it is (`claude-site` is
-Claude Code's), else `null` — and the overview `live`, by tool and kind, the rows whose
+gives each tmux session its `tool` — the one whose row's shared `session` it is
+(`claude-site` is Claude Code's while there is a project `site`), else `null` — and the overview `live`, by tool and kind, the rows whose
 shared session is running: `{"claude": {"project": ["site"]}}`. Sessions are named by
 `tool.session_name` only, so the page reads these and never names one.
 

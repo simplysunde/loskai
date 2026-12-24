@@ -16,6 +16,12 @@ and agreed to all of them ("I agree").
 - **The orphans banner reads "N left from removed containers".** It lists every Docker
   record whose container is gone, and a link or an unrouted one is no route. Words only:
   the list and **Delete** are as they were.
+- **A session is a tool's by its row, not by its name.** `claim_sessions` gave Claude Code
+  every session starting `claude-`, so one of the user's own, or one left from a deleted
+  project, was on no card at all: not Claude Code's, which lists projects, and not tmux's.
+  Now a session is a tool's only when it is the session of one of its rows. This walks back
+  2026-11-12's "a session left from a project no longer there is still Claude Code's": that
+  kept it off tmux's card, which is the only place it could be ended from.
 
 ## 2026-12-23 — A read-only project is kept in the clone
 
