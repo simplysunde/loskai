@@ -8,8 +8,8 @@
 **0.1.1** (2026-11-19) are out; what has changed since is `CHANGELOG.md`'s *Unreleased*,
 each change asked for and done on its own since Phase 64 rather than as a phase (Support
 Loskai, menus that open upward, a read-only project, a run started once in the dev build),
-its why in `HISTORY.md`. Next: release 0.2.0; Phase 62's *Seen, not taken up* list, which
-waits for Sunde; then a phase for what 1.0 promises.
+its why in `HISTORY.md`. Next: release 0.2.0; the dialog wording sweep left from Phase
+62's *Seen, not taken up* list; then a phase for what 1.0 promises.
 
 **Phase 64** (below) — a key for a git site in one dialog — is done on 2026-11-21,
 and checked on Sunde's machines (the SSH log, 2026-12-23: account keys made and tested on
@@ -19,7 +19,7 @@ and the README — is done on 2026-11-20. **Phase 60** (below) — the user page
 done on 2026-11-18, every guide followed on the demo homelab where it could be; what wasn't
 (Proxmox, real phones, a Tailscale account) is in each page's step. **Phase 62** — the fixes
 that pass found, and Caddy and AdGuard by a `.loskai.internal` name — is done too; its
-*Seen, not taken up* list waits for Sunde. **Phase 61** (below) — a first-run setup page, and
+*Seen, not taken up* list is taken up but for its dialog wording sweep. **Phase 61** (below) — a first-run setup page, and
 the recipe list fetched the first time it opens — is done, merged on 2026-11-16. **Phase 59** (below) — the Simply Sunde look, Loskai's default, beside the legacy one — is done,
 merged on 2026-11-15. **Phase 58** — help is in `Hint`s
 a phone can open, not `title` tooltips — is done, merged on 2026-11-15. **Phase 57** — the rename pass, names only — is done, merged on 2026-11-15. **Phase 56** (below) gave a machine's SSH keys a place — a plain list in its SSH settings, git's side in Git's Keys — written down after the fact; checked on Sunde's machines but proxmox (56f). **Phase 55** put every machine's projects in one dialog. **Phase 54** gave Claude Code's card Start, Attach and Stop, following each session — in daily use through the page on codebox and lab-dev (the SSH log, 2026-12-23). **Phase 49** gave a project's git to the Git tool; Phase 48
@@ -185,13 +185,17 @@ Loskai itself; Sunde: "Can you do the fixes before we proceed with trubleshootin
 - [x] 62i Caddy's `:80` certificate page removed, with its root file and the Caddy pill's
       link to it (Sunde, 2026-11-19: "remove it"; HISTORY, 2026-11-19)
 
-**Seen, not taken up** (from the same reading — for Sunde to decide):
+**Seen, not taken up** (from the same reading) — taken up on 2026-12-24, on Sunde's "I
+agree" to a recommendation on each (HISTORY, 2026-12-24): Routing's DNS warnings without
+the machines', the orphans banner's wording, a `claude-…` session of your own on tmux's
+card, and Proxmox picked with **Backend speaks HTTPS** on, are done. **New account key**
+hidden beside an unlabelled key is dropped: Phase 64 replaced that button with **Add SSH
+key**, always there. Left:
 
-- **New account key** is hidden while an unlabelled `id_` key no remote uses exists, and
-  Account keys says "None.".
-- Other dialogs list what happens underneath, e.g. Turn off SSH ("Loskai's key and its sudo
+- [ ] Other dialogs list what happens underneath, e.g. Turn off SSH ("Loskai's key and its sudo
   rule come off the machine — … then its entry, user and port go, and its host key is
-  forgotten"): a sweep under 62's rule.
+  forgotten"): a sweep under 62's rule — every such text collected first, and a
+  before-and-after list shown to Sunde before any of it changes.
 
 ---
 

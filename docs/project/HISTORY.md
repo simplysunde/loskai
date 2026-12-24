@@ -29,6 +29,11 @@ and agreed to all of them ("I agree").
   stays `pveproxy`: `proxmox` or `pve` is what the machine itself is usually named
   (the guide's own example), and a pre-filled prefix that is refused is worse than a plain
   one.
+- **"New account key hidden beside an unlabelled key" is dropped.** Phase 64 replaced that
+  button with **Add SSH key**, which is always there.
+
+Left from the list: the sweep of dialogs that say what happens underneath, as a
+before-and-after list for Sunde first.
 
 ## 2026-12-23 — A read-only project is kept in the clone
 
