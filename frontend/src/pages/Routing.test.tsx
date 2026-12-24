@@ -219,3 +219,20 @@ test("Caddy gone fails every route alike: Sync says it once, naming them", async
   expect(alert).toHaveTextContent(`${gone} (adguard, jellyfin)`);
   expect(alert.textContent!.split("Caddy can't be reached").length - 1).toBe(1);
 });
+
+test("the DNS warnings are the routes': a machine's is in its own row on Machines", async () => {
+  stubApi([ADGUARD_ROUTE]);
+  const warn = (id: string, machine: boolean) => ({
+    id, domain: `${id}.example.no`, machine, kind: "dns_missing",
+    detail: `${id}.example.no has a route but no AdGuard rewrite`,
+  });
+  answering("GET", "/api/health", {
+    adguard: { status: "healthy" },
+    consistency: [warn("plex", false), warn("nas", true)],
+  });
+  renderPage();
+
+  expect(await screen.findByText("1 DNS warning")).toBeInTheDocument();
+  expect(screen.getByText(/^plex\.example\.no has a route/)).toBeInTheDocument();
+  expect(screen.queryByText(/^nas\.example\.no has a route/)).not.toBeInTheDocument();
+});

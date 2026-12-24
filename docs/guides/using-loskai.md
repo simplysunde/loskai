@@ -286,7 +286,8 @@ with. When one isn't online:
 **Synced.**, or **Sync didn't finish** and what didn't. Use it after Caddy or AdGuard was
 reinstalled or unreachable.
 
-A banner under the pills lists DNS warnings. Another lists each route whose container was
+A banner under the pills lists the routes' DNS warnings; a machine's is in its row on
+**Machines**. Another lists each route whose container was
 removed, with **Delete** beside it.
 
 ### Change or remove a route

@@ -83,7 +83,8 @@ export function Routing() {
   const healthData = health.data;
   const baseDomain = settings.data?.base_domain?.value ?? null;
   const upstreamMode = healthData?.caddy?.mode ?? null;
-  const consistency = healthData?.consistency ?? [];
+  // A machine's DNS state is in its own row on Machines: here, only the routes'.
+  const consistency = (healthData?.consistency ?? []).filter((w) => !w.machine);
 
   // Per-container where the row is a container, else the deployment-wide summary — the
   // other rows have no container to ask.

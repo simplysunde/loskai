@@ -187,8 +187,6 @@ Loskai itself; Sunde: "Can you do the fixes before we proceed with trubleshootin
 
 **Seen, not taken up** (from the same reading — for Sunde to decide):
 
-- Routing's DNS warnings banner lists machines' warnings too, against "a status only on
-  the tab that owns it".
 - The orphans banner says "orphaned routes" but lists unrouted records and links whose
   container is gone.
 - The tmux card hides a session of your own named `claude-…`.

@@ -5,6 +5,8 @@ in [`HISTORY.md`](docs/project/HISTORY.md).
 
 ## Unreleased
 
+- **Routing's DNS warnings are the routes' only**: a machine's warning showed there too,
+  besides its own row on **Machines**.
 - **A project can be read only**: its cog's **Make it read only** keeps it for pulling. Its
   **Push** is greyed, **Push all** leaves it out, and git refuses a push from it on the
   machine too, Claude's included. **Make it read and write** undoes it.

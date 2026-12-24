@@ -4,6 +4,16 @@
 
 **Read this when** you are about to reverse a decision — newest first, with the reasons.
 
+## 2026-12-24 — Phase 62's *Seen, not taken up* list, taken up
+
+The list waited for Sunde since 2026-11-18; they asked for a recommendation on each item
+and agreed to all of them ("I agree").
+
+- **Routing's DNS warnings left the machines' out.** Each warning already said which tab its
+  record is on (`machine`), for the sidebar's dots; the banner never asked. A machine's DNS
+  state is in its row on Machines, so it showed on two tabs, against "a status only on the
+  tab that owns it".
+
 ## 2026-12-23 — A read-only project is kept in the clone
 
 Sunde asked for a project to be read or write, on Git's card: read only pulls, for a
