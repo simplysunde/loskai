@@ -81,8 +81,10 @@ Parsed to `{ containers, services, hidden, guests, listening, denied }`:
 - `services` the unit names without `.service` (with `LISTEN_ALSO`'s, though base); `hidden` how many base services were left out;
 - `guests` the running ones, `{id, name, kind, addresses}` with `kind` `lxc` or `vm`, and
   `addresses` its IPv4 ones off loopback and link-local (`[]` where unknown);
-- `listening` the ports services listen on, `{service, port, host}` — `host` "" when on
-  every address (also when bound to an interface, `0.0.0.0%eth0`), else the one it is on.
+- `listening` the ports services listen on, `{service, port, host, tls}` — `host` "" when on
+  every address (also when bound to an interface, `0.0.0.0%eth0`), else the one it is on;
+  `tls` true for a service that answers HTTPS only (`HTTPS_ONLY`: Proxmox's `pveproxy`),
+  which Add route starts **Backend speaks HTTPS** from.
   Left out: loopback, a process with no unit, the
   base services except `LISTEN_ALSO` (Proxmox's `pveproxy`), and a port a container
   publishes (Docker's proxy holds it; the container lists it). `null` from a line before v6;

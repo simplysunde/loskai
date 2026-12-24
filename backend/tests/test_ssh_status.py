@@ -115,11 +115,12 @@ def test_a_service_s_ports_are_those_off_loopback_with_a_unit_not_the_base_syste
     out = status.parse_running(LISTEN_OUTPUT)
 
     # Left out: Docker's proxy (jellyfin lists 8096), a process with no unit, loopback (DNS,
-    # redis), ssh — base. Proxmox's web UI stays, though base.
+    # redis), ssh — base. Proxmox's web UI stays, though base — and says it is HTTPS only,
+    # which a route to it starts from.
     assert out["listening"] == [
-        {"service": "nginx", "port": 80, "host": ""},
-        {"service": "nginx", "port": 8443, "host": "192.168.10.5"},
-        {"service": "pveproxy", "port": 8006, "host": ""},
+        {"service": "nginx", "port": 80, "host": "", "tls": False},
+        {"service": "nginx", "port": 8443, "host": "192.168.10.5", "tls": False},
+        {"service": "pveproxy", "port": 8006, "host": "", "tls": True},
     ]
     assert out["denied"] == []
 
@@ -155,8 +156,8 @@ def test_a_listener_bound_to_an_interface_is_on_its_addresses():
     )
 
     assert out["listening"] == [
-        {"service": "nginx", "port": 80, "host": ""},
-        {"service": "nginx", "port": 8443, "host": "fe80::1"},
+        {"service": "nginx", "port": 80, "host": "", "tls": False},
+        {"service": "nginx", "port": 8443, "host": "fe80::1", "tls": False},
     ]
 
 

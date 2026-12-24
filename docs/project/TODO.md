@@ -189,8 +189,6 @@ Loskai itself; Sunde: "Can you do the fixes before we proceed with trubleshootin
 
 - **New account key** is hidden while an unlabelled `id_` key no remote uses exists, and
   Account keys says "None.".
-- Picking Proxmox from Add route's Machines list fills the prefix `pveproxy`, and leaves
-  **Backend speaks HTTPS** unticked.
 - Other dialogs list what happens underneath, e.g. Turn off SSH ("Loskai's key and its sudo
   rule come off the machine — … then its entry, user and port go, and its host key is
   forgotten"): a sweep under 62's rule.

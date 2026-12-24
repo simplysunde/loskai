@@ -11,6 +11,8 @@ export interface MachineService {
   kind: "container" | "service";
   upstream: string;
   prefix: string;
+  // It answers HTTPS only, so a route to it starts with Backend speaks HTTPS on.
+  tls: boolean;
   // The route already at this address and port, if there is one.
   route: Instance | null;
 }
@@ -43,15 +45,15 @@ export function servicesOn(
       .map((x) => [x.upstream, x]),
   );
   const services: MachineService[] = [];
-  const add = (kind: MachineService["kind"], name: string, port: number) => {
+  const add = (kind: MachineService["kind"], name: string, port: number, tls = false) => {
     const upstream = `${address}:${port}`;
     const route = routes.get(upstream) ?? null;
-    services.push({ key: `${kind}:${name}:${port}`, name, kind, upstream, prefix: suggestPrefix(name), route });
+    services.push({ key: `${kind}:${name}:${port}`, name, kind, upstream, prefix: suggestPrefix(name), tls, route });
   };
   if (address !== dockerHost) {
     for (const c of r.containers ?? []) for (const port of c.ports ?? []) add("container", c.name, port);
   }
-  for (const l of r.listening ?? []) if (l.host === "" || l.host === address) add("service", l.service, l.port);
+  for (const l of r.listening ?? []) if (l.host === "" || l.host === address) add("service", l.service, l.port, Boolean(l.tls));
   return services.sort((a, b) => a.name.localeCompare(b.name) || a.upstream.localeCompare(b.upstream));
 }
 

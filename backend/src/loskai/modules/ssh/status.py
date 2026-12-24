@@ -284,6 +284,9 @@ def _is_base_service(name: str) -> bool:
 # Base services whose port is still worth a route: Proxmox's web UI. Listed, not hidden —
 # the running list offers a route only on what it lists — and their ports kept.
 LISTEN_ALSO = {"pveproxy"}
+# Services that answer HTTPS only on their port, so a route to it starts with Backend
+# speaks HTTPS on — over plain HTTP Proxmox's 8006 answers nothing a browser can use.
+HTTPS_ONLY = {"pveproxy"}
 
 
 def parse_running(output: str) -> dict:
@@ -394,8 +397,9 @@ def _published(ports: str) -> list[int]:
 
 def _listeners(lines: list[str], published: set[int]) -> list[dict]:
     """`ss -Htlnp` lines, each followed by `@<pid> <unit>` lines, → the ports a service listens
-    on, `{service, port, host}`: `host` the one address it listens on, or "" for all of them
-    (`0.0.0.0`, `[::]`, `*`, also bound to an interface: `0.0.0.0%eth0`). Left out: loopback, a listener with no unit (a process run by
+    on, `{service, port, host, tls}`: `host` the one address it listens on, or "" for all of them
+    (`0.0.0.0`, `[::]`, `*`, also bound to an interface: `0.0.0.0%eth0`); `tls` whether it
+    answers HTTPS only (`HTTPS_ONLY`). Left out: loopback, a listener with no unit (a process run by
     hand, or one only root may see), the base system's services but `LISTEN_ALSO`, and a
     port a container publishes — listed with the container (Docker's proxy holds it)."""
     found: dict[tuple[str, int, str], dict] = {}
@@ -408,7 +412,7 @@ def _listeners(lines: list[str], published: set[int]) -> list[dict]:
                 continue
             port, host = current
             if port not in published:
-                found.setdefault((unit, port, host), {"service": unit, "port": port, "host": host})
+                found.setdefault((unit, port, host), {"service": unit, "port": port, "host": host, "tls": unit in HTTPS_ONLY})
             continue
         fields = line.split()
         address, _, port = fields[3].rpartition(":") if len(fields) > 3 else ("", "", "")

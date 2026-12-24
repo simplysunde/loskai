@@ -75,7 +75,8 @@ export interface Running {
   hidden?: number; // base-system services, counted not listed
   guests?: Guest[];
   // The ports services listen on — `host` "" for every address; null before status line v6.
-  listening?: { service: string; port: number; host: string }[] | null;
+  // `tls`: it answers HTTPS only on that port (Proxmox's web UI), as the server says.
+  listening?: { service: string; port: number; host: string; tls?: boolean }[] | null;
   // Lists that can't be read: docker, pct, qm — and listen, when only the SSH user's own
   // processes' sockets could be read, ss when there's no ss (the Add route picker says so;
   // the running list doesn't).

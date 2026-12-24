@@ -103,6 +103,7 @@ export function AddRouteModal({
     baseDomain,
     initialPrefix: initialService?.prefix,
     initialUpstream: initialService?.upstream ?? machineUpstream,
+    initialTls: initialService?.tls,
   });
 
   const containers = useContainers({ enabled: open });
@@ -173,7 +174,7 @@ export function AddRouteModal({
   };
   const pickService = (s: MachineService) => {
     drop();
-    fields.set({ prefix: s.prefix, upstream: s.upstream });
+    fields.set({ prefix: s.prefix, upstream: s.upstream, tls: s.tls });
     setPickedNames({ name: s.name });
     setName(s.name);
     setPickedKey(s.key);

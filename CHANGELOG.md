@@ -5,6 +5,8 @@ in [`HISTORY.md`](docs/project/HISTORY.md).
 
 ## Unreleased
 
+- **Picking Proxmox in Add route ticks Backend speaks HTTPS**: its web UI answers nothing
+  else, so the route made from that pick didn't open.
 - **A tmux session of your own named `claude-…` is listed**: tmux's card hid every session
   with that name, though only a project's is Claude Code's. One left from a deleted project
   shows there too, to attach to or end.

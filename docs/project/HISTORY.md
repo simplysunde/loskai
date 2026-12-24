@@ -22,6 +22,13 @@ and agreed to all of them ("I agree").
   Now a session is a tool's only when it is the session of one of its rows. This walks back
   2026-11-12's "a session left from a project no longer there is still Claude Code's": that
   kept it off tmux's card, which is the only place it could be ended from.
+- **A pick of Proxmox's web UI starts with Backend speaks HTTPS on.** `pveproxy` answers
+  HTTPS only on 8006, and the pick left the box unticked, so the route it made opened
+  nothing. Which services are like that is one set, `status.HTTPS_ONLY`, beside the
+  `LISTEN_ALSO` that lists them at all; a listener's row carries it as `tls`. The prefix
+  stays `pveproxy`: `proxmox` or `pve` is what the machine itself is usually named
+  (the guide's own example), and a pre-filled prefix that is refused is worse than a plain
+  one.
 
 ## 2026-12-23 — A read-only project is kept in the clone
 

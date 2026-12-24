@@ -520,6 +520,26 @@ test("the Machines source lists what runs on each machine, by port", async () =>
   });
 });
 
+test("Proxmox's web UI answers HTTPS only: picking it ticks Backend speaks HTTPS, and another pick unticks it", async () => {
+  RESPONSES["/api/caddy/routes"] = MACHINES;
+  RESPONSES["/api/ssh/running"] = {
+    nas: { ...RUNNING.nas, listening: [...RUNNING.nas.listening, { service: "pveproxy", port: 8006, host: "", tls: true }] },
+  };
+  const { onSubmit } = renderPicker();
+
+  fireEvent.click(await screen.findByRole("button", { name: /Machines/ }));
+  fireEvent.click(await screen.findByText("pveproxy"));
+  expect(screen.getByRole("checkbox", { name: /Backend speaks HTTPS/ })).toBeChecked();
+  fireEvent.click(screen.getByText("nginx"));
+  expect(screen.getByRole("checkbox", { name: /Backend speaks HTTPS/ })).not.toBeChecked();
+  fireEvent.click(screen.getByText("pveproxy"));
+  fireEvent.click(screen.getByRole("button", { name: "Add route" }));
+
+  expect(onSubmit).toHaveBeenCalledWith({
+    prefix: "pveproxy", upstream: "192.168.10.50:8006", upstream_tls: true, scheme: "https", name: "pveproxy",
+  });
+});
+
 test("opened from a machine that answers, it starts on what runs there", async () => {
   RESPONSES["/api/caddy/routes"] = MACHINES;
   RESPONSES["/api/ssh/running"] = RUNNING;
