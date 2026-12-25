@@ -220,18 +220,19 @@ await record("docker", async (p, start) => {
   await pause(p, 3000);
 });
 
-// Machines: a machine's dialog over SSH — its overview, a service restarted in one click,
-// and Claude Code started in a project. On the demo's machine `claude` is a stand-in
-// (demo/machine/Dockerfile), so the flow stops at Loskai's card and never attaches.
+// Machines: a machine over SSH — its overview, a service restarted in one click, then its
+// projects, and Claude Code started in one. On the demo's machine `claude` is a stand-in
+// (demo/machine/Dockerfile), so the flow stops at Loskai's row and never attaches.
 await record("machines", async (p, start) => {
   const r = await p.context().request.post(`${BASE}/api/ssh/unlock`, { data: { password: process.env.LOSKAI_PASSWORD } });
   if (!r.ok()) throw new Error(`unlock: ${r.status()}`);
   const section = (name) => dialog(p).getByRole("button", { name, exact: true });
+  const row = p.getByRole("row").filter({ hasText: "nas.home.lan" });
   await go(p, "/machines");
   start();
   await caption(p, "Machines — your computers by name, and what runs on them");
   await pause(p, 1500);
-  await click(p, p.getByRole("row").filter({ hasText: "nas.home.lan" }).getByTitle(/^Machine settings/));
+  await click(p, row.getByTitle(/^Machine settings/));
   await caption(p, "Over SSH: its overview — system, memory, disks, updates");
   await pause(p, 2200);
   await click(p, section("Running"));
@@ -241,16 +242,20 @@ await record("machines", async (p, start) => {
   await caption(p, "One click: it runs on the machine, and says how it went");
   await p.getByText("Done", { exact: true }).first().waitFor();
   await pause(p, 1000);
-  // The run's drop-down stays while the cursor is on it: off it, it slides away.
-  await point(p, section("Tools"));
+  // The run's drop-down stays while the cursor is on it, over the top of the dialog: off
+  // it, it slides away, and the dialog's Close is there again.
+  await point(p, dialog(p).getByRole("heading", { name: "Log" }));
   await p.getByText("Restart nginx").first().waitFor({ state: "hidden" });
-  await click(p, section("Tools"));
-  await caption(p, "Its tools — Git and Claude Code, for each project");
-  await pause(p, 1300);
+  await click(p, dialog(p).getByRole("button", { name: "Close" }));
+  await click(p, row.getByTitle(/^Projects/));
+  await caption(p, "Its projects — Git and Claude Code, a row each");
+  await pause(p, 1500);
   await click(p, dialog(p).getByRole("button", { name: "Start", exact: true }).last());
   await caption(p, "Claude Code, started in that project");
   await p.getByText(/Claude runs in homelab/).first().waitFor();
   await pause(p, 1800);
+  // Attach is greyed, with a hint saying so, until the row has heard its session runs.
+  await dialog(p).getByRole("img", { name: "running" }).waitFor();
   await point(p, dialog(p).getByRole("button", { name: "Attach", exact: true }).last());
   await caption(p, "It runs in the background — Attach to watch it");
   await pause(p, 2600);

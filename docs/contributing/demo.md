@@ -12,7 +12,7 @@ Loskai, records each flow, and writes the images to `docs/images/`:
 |---|---|
 | `demo-routing.webp` | The dashboard, then Add route → a container → its HTTPS name, and its card on the dashboard |
 | `demo-docker.webp` | A stack opened to its containers, then the install wizard: a recipe installed and named from its last step |
-| `demo-machines.webp` | A machine's dialog over SSH — its overview, a service restarted in one click, Claude Code started in a project |
+| `demo-machines.webp` | A machine over SSH — its dialog's overview, a service restarted in one click, then its projects, Claude Code started in one |
 | `demo-phone.webp` | A phone: the dashboard, then Routing, Docker and Machines from the menu |
 
 None of them opens an app behind a name: what Jellyfin looks like is Jellyfin's to show.
