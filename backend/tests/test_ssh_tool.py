@@ -617,7 +617,7 @@ def test_the_target_reaches_the_command_as_an_argument_never_as_code():
     out = subprocess.run(["sh", "-c", command], input="\n", capture_output=True, text=True, timeout=10).stdout
 
     assert out.startswith("<x; touch /tmp/pwned>")
-    assert "[done, exit 0] Enter closes this." in out
+    assert "[done, exit 0] Enter or Esc closes this." in out
 
 
 def test_a_failing_action_says_its_exit_status():
@@ -634,7 +634,7 @@ def test_an_automatic_action_ends_by_itself_when_it_succeeds_and_waits_when_it_f
                             capture_output=True, text=True, timeout=10).stdout
 
     assert ok == "ran\n"  # exited at once: nothing after it ran, nothing waited for Enter
-    assert "[failed, exit 3] Enter closes this." in failed
+    assert "[failed, exit 3] Enter or Esc closes this." in failed
 
 
 def test_sudo_s_password_is_read_first_and_handed_to_sudo_never_put_in_a_command(tmp_path):
@@ -705,7 +705,7 @@ def test_a_run_left_at_its_enter_prompt_is_not_what_the_next_run_attaches_to(tmp
     try:
         say.write_text("first\n")
         first = _Window(command, env)
-        first.wait_for("Enter closes this")
+        first.wait_for("Enter or Esc closes this")
         first.close()
 
         say.write_text("second\n")
@@ -790,7 +790,7 @@ def test_claude_starts_in_the_background_says_when_it_waits_or_dies_and_stop_all
         out = []
         for line in proc.stdout:
             out.append(line)
-            if "Enter closes this" in line:
+            if "Enter or Esc closes this" in line:
                 os.write(proc.enter, b"\n")
         proc.wait(timeout=30)
         os.close(proc.enter)

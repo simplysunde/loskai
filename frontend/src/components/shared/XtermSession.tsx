@@ -6,6 +6,7 @@ import "@xterm/xterm/css/xterm.css";
 
 import { copyText } from "../../lib/clipboard";
 import { clipboardAction, decodeOsc52 } from "../../lib/terminalKeys";
+import { closeTop } from "../../lib/useEscape";
 import { Hint } from "./Hint";
 
 const KEYS_HINT =
@@ -44,6 +45,7 @@ export function XtermSession({
   first,
   onClosed,
   onOutput,
+  waiting,
   toolbar,
   height = "h-[55vh]",
   keys = true,
@@ -56,6 +58,8 @@ export function XtermSession({
   onClosed?: (code: number, reason: string) => void;
   // What the session prints, as text — read by the quick terminal for how a run ended.
   onOutput?: (text: string) => void;
+  // Whether what runs there has ended and waits for Enter to close — Escape sends it then.
+  waiting?: () => boolean;
   toolbar?: (run: (command: string) => void) => ReactNode;
   height?: string;
   // The keyboard icon listing the terminal's keys; the quick terminal leaves it out.
@@ -69,6 +73,8 @@ export function XtermSession({
   onClosedRef.current = onClosed;
   const onOutputRef = useRef(onOutput);
   onOutputRef.current = onOutput;
+  const waitingRef = useRef(waiting);
+  waitingRef.current = waiting;
   const [copied, setCopied] = useState<Copied | null>(null);
   // Said beside the buttons; a copy that went through goes after a moment.
   const showCopied = (text: string, ok: boolean) => {
@@ -90,11 +96,25 @@ export function XtermSession({
     termRef.current = term;
     fit.fit();
 
-    // Once the session has ended there is no program left to read Escape, so it is passed on:
-    // the dialog the terminal is in closes, as it would anywhere else.
+    // A terminal with nothing left to type into closes on Enter or Escape alike. Once the
+    // session has ended there is no program left to read either: Escape is passed on, so the
+    // dialog the terminal is in closes as it would anywhere else, and Enter closes it too. A
+    // run that has ended and waits reads a line on the machine, so Escape is sent as the
+    // Enter it reads — and kept from the dialog, which closes when the session has ended.
+    // A key held down counts once: the Enter that ended a session doesn't also close it.
     let ended = false;
     term.attachCustomKeyEventHandler((e) => {
       if (ended && e.key === "Escape") return false;
+      if (ended && e.key === "Enter") {
+        if (e.type === "keydown" && !e.repeat) closeTop();
+        return false;
+      }
+      const socket = wsRef.current;
+      if (e.key === "Escape" && socket?.readyState === WebSocket.OPEN && waitingRef.current?.()) {
+        e.preventDefault();
+        if (e.type === "keydown" && !e.repeat) socket.send(new TextEncoder().encode("\r"));
+        return false;
+      }
       const action = clipboardAction(e, term.hasSelection());
       if (action === "copy") {
         e.preventDefault();
@@ -159,7 +179,7 @@ export function XtermSession({
       socket.onclose = (e) => {
         const why = e.reason ? `: ${e.reason}` : "";
         ended = true;
-        term.write(`\r\n\x1b[90m[session closed${why}] Esc closes this.\x1b[0m\r\n`);
+        term.write(`\r\n\x1b[90m[session closed${why}] Enter or Esc closes this.\x1b[0m\r\n`);
         onClosedRef.current?.(e.code, e.reason);
       };
       ws = wsRef.current = socket;

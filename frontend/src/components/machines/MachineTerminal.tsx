@@ -18,9 +18,9 @@ const ENDED = 1000;
 // What a run prints before it waits for Enter (`tool.terminal_command`): `[done, exit N]`, or for an
 // automatic one `[failed, exit N]`. Inside tmux its exit code never reaches the session's
 // end, so the output is how it is told — and a session that ends once the prompt is up
-// ended by Enter, not by the connection dropping.
+// ended by Enter, not by the connection dropping. While it is up, Escape is sent as that Enter.
 const FAILED = /\[failed, exit (\d+)\]/;
-const PROMPT = /\[(?:done|failed), exit \d+\] Enter closes this/;
+const PROMPT = /\[(?:done|failed), exit \d+\] Enter or Esc closes this/;
 // The output as text, without the colour and cursor codes tmux draws it with.
 const CODES = new RegExp(`${String.fromCharCode(27)}\\[[0-9;?]*[A-Za-z]`, "g");
 const plain = (text: string) => text.replace(CODES, "");
@@ -76,6 +76,7 @@ export function MachineTerminal({
     if (ended) heard.current?.(ended.phase === "done");
   }, [ended]);
   const tail = useRef("");
+  const waiting = () => PROMPT.test(plain(tail.current));
 
   const prepare = useMutation({
     mutationFn: (withPassword?: string) => {
@@ -147,6 +148,7 @@ export function MachineTerminal({
             first={ticket}
             height="h-[15vh] min-h-24"
             keys={false}
+            waiting={waiting}
             onOutput={(text) => {
               tail.current = (tail.current + text).slice(-400);
               const failed = FAILED.exec(plain(tail.current));
@@ -231,12 +233,13 @@ export function MachineTerminal({
           url={`/api/ssh/machines/${machine.id}/terminal${query}`}
           first={ticket}
           onOutput={run ? (text) => { tail.current = (tail.current + text).slice(-400); } : undefined}
+          waiting={waiting}
           onClosed={(code) => {
             if (code === LOCKED) {
               again();
               setStage("unlock");
             } else if (code === ENDED && (prepared?.automatic || PROMPT.test(plain(tail.current)))) {
-              // "Enter closes this", pressed. Anything else stays, saying why it closed.
+              // "Enter or Esc closes this", pressed. Anything else stays, saying why it closed.
               onClose();
             }
           }}

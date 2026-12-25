@@ -4,6 +4,26 @@
 
 **Read this when** you are about to reverse a decision — newest first, with the reasons.
 
+## 2026-12-25 — Enter and Esc both close a terminal that is done
+
+Sunde: "some terminals have esc and some have enter, i think both should be usuable if
+possible". Two endings had a key each since 2026-11-12: a run that has finished waits on the
+machine for Enter (`read _`), and a session that has ended waits in the page for Escape.
+Each now takes both, and both say **Enter or Esc closes this.**
+
+- **A run that waits takes Escape from the page, not on the machine.** `XtermSession` sends
+  Enter for it while `waiting` says so, which `MachineTerminal` answers from the prompt it
+  already reads to tell Enter from a dropped connection. Reading one key on the machine was
+  the other way: an arrow key starts with ESC too, so the output would close under someone
+  moving about in it, and only the browser knows the Escape key from those. The key is kept
+  from the dialog, so the session ends on the machine and the dialog closes after it — a
+  dialog closed first leaves the run waiting in tmux.
+- **An ended session closes on Enter as on Escape** (`useEscape`'s `closeTop`: the overlay
+  opened last). A key held down doesn't count, so the Enter that ran `exit` doesn't close
+  the window it ended. What is given up: someone typing as the connection drops closes the
+  window with their next Enter, and the reason with it. 2026-11-12 kept a window open on a
+  drop for that reason; it still stays, until a key.
+
 ## 2026-12-24 — Phase 62's *Seen, not taken up* list, taken up
 
 The list waited for Sunde since 2026-11-18; they asked for a recommendation on each item

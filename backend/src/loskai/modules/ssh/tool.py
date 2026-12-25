@@ -728,7 +728,8 @@ def terminal_command(
     *, automatic: bool = False, password: bool = False,
 ) -> str:
     """The command a terminal runs for an action: `script` under `sh`, the target as `$1`;
-    then it says how it ended and waits for Enter, so the output stays on screen — or, when
+    then it says how it ended and waits for Enter, so the output stays on screen — Esc works
+    too, the page sending Enter for it (`XtermSession`) — or, when
     `automatic`, ends at once if it succeeded. `sudo`
     is a plain call for root (Proxmox logs in as root, often without sudo), `~/.local/bin`
     is on the PATH, as the overview has it, and `$PROJECTS` is the machine's projects
@@ -745,9 +746,9 @@ def terminal_command(
     job = f"sh -c {shlex.quote(body)} loskai" + (f" {shlex.quote(target_name)}" if target_name else "")
     job += "; s=$?; " + (_MARK_ENDED if session else "")
     if automatic:
-        job += f"[ $s = 0 ] && {{ {saved}exit 0; }}; printf '\\n[failed, exit %s] Enter closes this.\\n' $s; read _"
+        job += f"[ $s = 0 ] && {{ {saved}exit 0; }}; printf '\\n[failed, exit %s] Enter or Esc closes this.\\n' $s; read _"
     else:
-        job += "printf '\\n[done, exit %s] Enter closes this.\\n' $s; read _"
+        job += "printf '\\n[done, exit %s] Enter or Esc closes this.\\n' $s; read _"
     if not password:
         if session:
             return _end_if_ended(session) + f"tmux new-session -A -s {shlex.quote(session)} {shlex.quote(job)}" + shown

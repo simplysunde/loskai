@@ -304,8 +304,9 @@ run this way.
 `tool.terminal_command` builds what the terminal runs:
 
 1. The command under `sh -c`, with the target as `$1`.
-2. Then `[done, exit N] Enter closes this.`, waiting for Enter, so the output stays on
-   screen; Enter ends the session and closes its window. An `automatic` one ends at once
+2. Then `[done, exit N] Enter or Esc closes this.`, waiting for Enter, so the output stays
+   on screen; Enter ends the session and closes its window, and so does Esc — the page
+   sends Enter for it while the prompt is up. An `automatic` one ends at once
    when it succeeds, and otherwise says `[failed, exit N]` and waits. In tmux, which clears
    its screen as it exits, a success first saves the pane's last 20 lines to
    `~/.cache/loskai/<session>.last`; the shell around tmux prints them in place of tmux's

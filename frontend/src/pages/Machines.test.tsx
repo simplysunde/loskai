@@ -16,7 +16,7 @@ vi.mock("../components/shared/XtermSession", () => ({
     <div>
       shell at {url}
       <button onClick={() => onClosed?.(1000, "")}>end: done</button>
-      <button onClick={() => onOutput?.("[failed, exit 1] Enter closes this.")}>end: failed</button>
+      <button onClick={() => onOutput?.("[failed, exit 1] Enter or Esc closes this.")}>end: failed</button>
     </div>
   ),
 }));

@@ -12,7 +12,7 @@ vi.mock("../shared/XtermSession", () => ({
     <div>
       shell at {url}
       <button onClick={() => onOutput?.("Sharing 192.168.10.0/24\r\n")}>print</button>
-      <button onClick={() => onOutput?.("\r\n[failed, exit 3] Enter closes this.\r\n")}>fail</button>
+      <button onClick={() => onOutput?.("\r\n[failed, exit 3] Enter or Esc closes this.\r\n")}>fail</button>
       <button onClick={() => onClosed?.(1000, "")}>end</button>
     </div>
   ),

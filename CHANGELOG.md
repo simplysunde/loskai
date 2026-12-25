@@ -16,6 +16,8 @@ After updating:
 
 What changed:
 
+- **Enter and Esc both close a terminal that is done**: a finished action took Enter only,
+  a shell that had ended Esc only. Each now says **Enter or Esc closes this.**
 - **Confirm dialogs say what the action means for you**: Turn off SSH, Remove route, a
   Routing row's Delete and Docker's Remove said which keys, rewrites and entries go.
 - **Picking Proxmox in Add route ticks Backend speaks HTTPS**: its web UI answers nothing

@@ -10,7 +10,12 @@ let rendered = 0;
 function onKeyDown(e: KeyboardEvent) {
   // Something that uses Escape itself marks it handled: an inline edit putting its value
   // back, a menu closing, a terminal — whose programs read it (xterm cancels the event).
-  if (e.key !== "Escape" || e.defaultPrevented || !open.size) return;
+  if (e.key === "Escape" && !e.defaultPrevented) closeTop();
+}
+
+/** What Escape does, for a key that stands in for it: Enter in a terminal that has ended. */
+export function closeTop() {
+  if (!open.size) return;
   [...open].reduce((top, o) => (o.seq > top.seq ? o : top)).close.current();
 }
 
