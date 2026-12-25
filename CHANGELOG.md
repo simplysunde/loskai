@@ -3,7 +3,7 @@
 What changed for someone running Loskai, newest first. The reasons behind each change are
 in [`HISTORY.md`](docs/project/HISTORY.md).
 
-## Unreleased
+## 0.2.0 — 2026-12-25
 
 After updating:
 
