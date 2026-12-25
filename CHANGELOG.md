@@ -3,7 +3,18 @@
 What changed for someone running Loskai, newest first. The reasons behind each change are
 in [`HISTORY.md`](docs/project/HISTORY.md).
 
-## Unreleased
+## 0.2.0 — 2026-12-25
+
+After updating:
+
+- **Install again**, once on each machine with SSH set up, in the machine's dialog: its cog
+  is amber until then. Several changes below reach a machine only after it.
+- **A route you set by hand to a container on Caddy's network** (`loskai-edge`): change its
+  address to the container's name on that network, like `grafana.loskai-edge:3000`.
+- **An AdGuard or Caddy LXC made before this version:** `pct set <ID> --cmode shell` on the
+  Proxmox host, so its **Console** opens a shell.
+
+What changed:
 
 - **Confirm dialogs say what the action means for you**: Turn off SSH, Remove route, a
   Routing row's Delete and Docker's Remove said which keys, rewrites and entries go.
