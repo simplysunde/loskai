@@ -15,7 +15,7 @@ tags the commit `v<version>` on origin.
 
 - Everything in the [checklist](../../CONTRIBUTING.md) passes.
 - [`CHANGELOG.md`](../../CHANGELOG.md): the Unreleased section is moved under
-  `## <version>`, committed and pushed.
+  `## <version> — <date>`, committed and pushed.
 - The animations match the UI ([demo.md](demo.md)).
 
 ## 1. A token that can push packages (*first time*)
