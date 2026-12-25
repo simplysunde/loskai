@@ -31,7 +31,7 @@ log() { printf '\n\033[1;36m==> %s\033[0m\n' "$*"; }
 [[ "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || die "give a version, e.g. make release VERSION=0.1.0"
 [ -z "$(git status --porcelain)" ] || die "commit or stash first — an image is always a commit"
 git rev-parse -q --verify "refs/tags/v$VERSION" >/dev/null && die "v$VERSION is already tagged"
-grep -q "^## $VERSION " CHANGELOG.md || die "CHANGELOG.md has no '## $VERSION — <date>' heading yet"
+grep -qE "^## $VERSION( |\$)" CHANGELOG.md || die "CHANGELOG.md has no '## $VERSION' heading yet"
 git fetch -q origin main
 git merge-base --is-ancestor HEAD origin/main || die "push this commit to origin first — the tag must name a commit the repo has"
 host="${REGISTRY%%/*}"

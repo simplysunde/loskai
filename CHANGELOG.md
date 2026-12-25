@@ -3,7 +3,7 @@
 What changed for someone running Loskai, newest first. The reasons behind each change are
 in [`HISTORY.md`](docs/project/HISTORY.md).
 
-## 0.2.0 — 2026-12-25
+## 0.2.0
 
 After updating:
 
@@ -156,7 +156,7 @@ What changed:
   was down, a machine on your network called `grafana` could get the route's traffic. A
   route that follows its container changes by itself; one set by hand, change its address.
 
-## 0.1.1 — 2026-11-19
+## 0.1.1
 
 - **Sync** says what didn't sync — "Caddy can't be reached", then the error, once for the
   routes it hit; a route Caddy refused; AdGuard unreachable — where it said **Synced.**
@@ -184,7 +184,7 @@ What changed:
   their container was down, a machine on your network with that name could answer — and get
   Loskai's routes, or AdGuard's password. Download your compose file again to get it.
 
-## 0.1.0 — 2026-11-17 — first public release
+## 0.1.0 — first public release
 
 Everything so far:
 
