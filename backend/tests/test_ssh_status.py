@@ -390,14 +390,14 @@ FREE_ALL = "    (ALL) NOPASSWD: ALL"
 
 @pytest.mark.skipif(os.geteuid() == 0, reason="as root, sudo is never asked")
 @pytest.mark.parametrize("rules", [
-    None,  # no passwordless rule: `-n -l` itself is refused, quietly
+    None,  # no passwordless rule: `-n -l` itself is refused
     PASSWORD_ALL + "\n" + LOSKAI_RULE,  # %sudo with a password, and Loskai's rule for updates
     FREE_ALL + "\n" + PASSWORD_ALL,  # sudo goes by the last rule: that one wants a password
     "    (www-data) NOPASSWD: ALL",  # passwordless, but not as root
 ])
 def test_sudo_runs_nothing_it_would_refuse(tmp_path, rules):
     """`sudo -n true` is logged as an incident for a user sudo refuses — every poll, and it
-    may mail root. `sudo -n -l` answers without logging, but as soon as any one rule needs no
+    may mail root. `sudo -n -l` answers as soon as any one rule needs no
     password: with Loskai's own rule for updates, every command it was asked about was
     "allowed" while running it wanted the password — refused, and logged. So sudo is used
     only where the last rule for ALL, as root, needs none. Docker, Proxmox and ss are faked
@@ -414,9 +414,25 @@ def test_sudo_runs_nothing_it_would_refuse(tmp_path, rules):
     out = subprocess.run(["sh", "-c", status.STATUS_COMMAND], capture_output=True, text=True, env=env, timeout=30).stdout
 
     asked = calls.read_text().split("\n")[:-1]
-    assert asked == ["-n -l"]  # asked once, quietly; nothing run
+    assert asked == ["-n -l"]  # asked once; nothing run
+    assert status.sudo_refused(out) is (rules is None)  # refused is logged: said, so it isn't asked every poll
     assert set(status.parse_running(out)["denied"]) >= {"docker", "pct", "qm"}
     assert "listen" in status.parse_running(out)["denied"]  # read as the user, and said so
+
+
+def test_the_running_list_can_be_asked_for_without_sudo(tmp_path):
+    # The request for a machine whose sudo refused: even one that would allow it isn't asked.
+    calls = tmp_path / "calls"
+    fakes = {"sudo": f'echo "$*" >> {calls}\n{_sudo_lists(FREE_ALL)}', "docker": "exit 1", "ss": "exit 0"}
+    for name, body in fakes.items():
+        (tmp_path / name).write_text(f"#!/bin/sh\n{body}\n")
+        (tmp_path / name).chmod(0o755)
+    env = {"PATH": f"{tmp_path}:{os.environ['PATH']}", "HOME": str(tmp_path),
+           "SSH_ORIGINAL_COMMAND": status.RUNNING_NO_SUDO}
+    out = subprocess.run(["sh", "-c", status.STATUS_COMMAND], capture_output=True, text=True, env=env, timeout=30).stdout
+
+    assert not calls.exists()
+    assert "docker" in status.parse_running(out)["denied"] and not status.sudo_refused(out)
 
 
 @pytest.mark.skipif(os.geteuid() == 0, reason="as root, sudo is never asked")
@@ -513,7 +529,7 @@ def test_an_older_line_or_no_tailscale_has_no_tailscale_self():
     assert status.parse_facts(FACTS.replace("status 5", "status 8"))["tailscale_self"] is None
 
 
-@pytest.mark.parametrize("request_", ["facts", "running", None])
+@pytest.mark.parametrize("request_", ["facts", "running", "running-nosudo", None])
 def test_the_forced_command_runs_in_sh_and_answers_each_request(request_):
     # The real command, on this machine: whatever is installed, it must parse.
     assert '"' not in status.STATUS_COMMAND and "\\" not in status.STATUS_COMMAND

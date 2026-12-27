@@ -43,12 +43,13 @@ def env(monkeypatch):
     unlock.lock()
     connect._running.clear()
     connect._facts.clear()
+    connect._no_sudo.clear()
 
 
 @pytest.fixture
 def machine_net(monkeypatch):
     """The machine at 192.168.10.50: offers `state["host_key"]`, records every login."""
-    state = {"host_key": HOST_KEY, "logins": [], "password": "machine-pw", "fail": None, "facts": FACTS,
+    state = {"host_key": HOST_KEY, "logins": [], "password": "machine-pw", "fail": None, "facts": FACTS, "status": STATUS,
              "sudo": "password", "sudo_password": "sudo-pw"}
 
     async def scan(host, port):
@@ -68,7 +69,7 @@ def machine_net(monkeypatch):
             raise asyncssh.PermissionDenied("no")
         if client_key is not None and client_key.get_comment() == "loskai-status":
             # The forced command runs whatever is asked; the request only picks the answer.
-            return Done(state["facts"] if command == "facts" else STATUS)
+            return Done(state["facts"] if command == "facts" else state["status"])
         if command == logic.UNINSTALL_SCRIPT:
             return Done(state.get("uninstall_out", ""))
         # A tool's settings: read back as the machine has them; a write is recorded.
@@ -317,6 +318,35 @@ def test_running_asks_each_set_up_machine_once_per_ttl(api, machine_net):
     assert second == first
     assert len(machine_net["logins"]) == 1  # the cache answered the second time
     assert machine_net["logins"][0]["key"].get_comment() == "loskai-status"
+
+
+def test_a_machine_whose_sudo_refuses_is_asked_without_it_for_a_day(api, machine_net):
+    # sudo logs each refusal on the machine: asking it every poll filled the log.
+    _with_key(api)
+    _trust(api)
+    machine_net["status"] = STATUS.replace("\n", "\n!nosudo\n", 1)
+
+    def asked():
+        connect._running.clear()
+        assert api.get("/api/ssh/running").json()["nas"]["containers"][0]["name"] == "web"
+        return machine_net["logins"][-1]["command"]
+
+    assert [asked(), asked(), asked()] == ["running", "running-nosudo", "running-nosudo"]
+    connect._no_sudo["nas"] -= connect.NO_SUDO_TTL  # a day later
+    assert [asked(), asked()] == ["running", "running-nosudo"]  # sudo may allow it by now
+    # Test, which an install ends with, asks sudo again at once.
+    assert api.post("/api/ssh/machines/nas/test").status_code == 200
+    assert machine_net["logins"][-1]["command"] == "running"
+
+
+def test_a_machine_whose_sudo_answers_is_always_asked_with_it(api, machine_net):
+    _with_key(api)
+    _trust(api)
+    for _ in range(2):
+        connect._running.clear()
+        api.get("/api/ssh/running")
+
+    assert [x["command"] for x in machine_net["logins"]] == ["running", "running"]
 
 
 def test_running_works_while_the_key_is_locked(api, machine_net):

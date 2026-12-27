@@ -24,14 +24,15 @@ command **whatever the client asks for**. The text is `status.STATUS_COMMAND`, i
 ## Requests
 
 The client's command doesn't run — it arrives as `$SSH_ORIGINAL_COMMAND`, and the forced
-command only compares it in a `case` to pick one of two fixed answers:
+command only compares it in a `case` to pick one of a few fixed answers:
 
 | Request | Answer | Parsed by | Asked by |
 |---|---|---|---|
 | `running` (or anything else, or nothing) | What runs: containers, services, Proxmox guests, and the ports the containers and services take | `status.parse_running` | `GET /api/ssh/running` — the Machines tab, every 30 s, for every set-up machine; `POST /api/ssh/machines/{id}/test` (and an install, which ends with it), for that one |
+| `running-nosudo` | The same, sudo never asked (since v20; an older line answers it as `running`) | `status.parse_running` | The same, for a day after the machine's sudo refused (below) |
 | `facts` | The overview: OS, kernel, uptime, memory, disks, updates waiting, programs, tmux sessions, the Tailscale address and tailnet, the projects, the SSH keys | `status.parse_facts` | `GET /api/ssh/machines/{id}/facts` — the machine's own page, every 60 s; and a tool's command, the sudo rule's and a tool's settings, which need its package manager and programs (`connect._require_facts`) |
 
-Two requests rather than one answer, because the overview costs more (counting updates
+The overview is a request of its own because it costs more (counting updates
 runs the package manager's simulation, ~0.5 s) and only one page shows it.
 
 Each is served as `{ ok: true, …parsed }`, or `{ ok: false, error }` when it can't be read
@@ -60,18 +61,24 @@ try the plain command, then `sudo -n` (which never prompts) where sudo allows it
 root or sudo allows it `sh`; otherwise it says `!partial` and runs as the user, who sees only
 its own processes' sockets — the others' ports come without a pid, so without a service.
 
-**Sudo is asked so that it logs nothing** (since v8, and right since v10). `sudo -n true` —
-and any command sudo refuses — is logged as an incident, and may mail root: on every poll.
-`sudo -n -l` lists the user's rules without logging — but it answers as soon as *one* rule
-needs no password (sudo's default `listpw=any`), so it can't say whether a given command
-does. Up to v9 the line took `sudo -n -l <command>` saying yes as permission; with Loskai's
-own rule for updates beside a password-protected `ALL` (Ubuntu's `%sudo`), every check said
-yes and every use was refused — the ports and Proxmox's guests read as none, and a refusal
-logged each poll. Since v10 it uses sudo only when, in that listing, the last rule for every
-command (`ALL`), run as root, has `NOPASSWD` — sudo goes by the last rule that matches —
-and then still asks `sudo -n -l <command>` before each use. Anything narrower, Loskai's own
-rule included, uses no sudo: the lists are read as the user, and say what they couldn't
-read (`!partial`, `!denied`). Nothing is left in the machine's logs.
+**Sudo is asked as seldom as it can be, since a refusal is logged on the machine** — as an
+incident that may mail root. `sudo -n true`, or any command that wants a password, is.
+`sudo -n -l` lists the user's rules, unlogged where *one* of them needs no password (sudo's
+default `listpw=any`); where none does, it is refused, and sudo 1.9.13 (Debian 12) and
+1.9.15 (Ubuntu 24.04) log that too — 1.9.16 (Debian 13) doesn't. No way of asking is silent
+on all of them. So, since v20:
+
+- `running` that sudo refuses to answer says `!nosudo`, on the line after the version;
+- Loskai then asks that machine for `running-nosudo` — the same lists, sudo never asked —
+  for a day (`NO_SUDO_TTL` in `connect.py`). **Test**, a reinstall, or Loskai starting again
+  asks sudo at once.
+
+**The listing doesn't say what may run without a password**, only that some rule may. So sudo
+is used only when, in that listing, the last rule for every command (`ALL`), run as root, has
+`NOPASSWD` — sudo goes by the last rule that matches — and then still asks
+`sudo -n -l <command>` before each use (v10). Anything narrower, Loskai's own rule for
+updates included, uses no sudo: the lists are read as the user, and say what they couldn't
+read (`!partial`, `!denied`).
 
 Parsed to `{ containers, services, hidden, guests, listening, denied }`:
 
@@ -156,7 +163,8 @@ has sshd's `PATH`, not the login shell's, and per-user installs (Claude Code) li
 - **POSIX `sh`.** It runs under the user's login shell, which may be `dash`, `bash` or
   `ash`. The test suite runs it with `sh` for every request.
 - **`sudo -n` only**, so it never waits for a password — and only where the user's rules
-  let every command run without one, so a refusal is never logged (above).
+  let every command run without one; a machine whose sudo refuses to say is asked without
+  it for a day (above).
 - **Nothing secret in the output** — it is cached and served to every account with the
   Machines tab. A key is read by its public half; a remote's address loses any
   `user:token@` on the machine; of `~/.ssh/config`, only the `IdentityFile`s are read.
@@ -199,6 +207,7 @@ number back. Changing what the command runs means each machine needs the new lin
 | 17 | `#=asks`: the tmux sessions stopped at Claude's trust question, read off their screen — so every browser and every account sees the same amber Attach, where a mark kept in the browser that clicked Start had shown it there only |
 | 18 | Tailscale's status is asked first, and nothing more of it when its service doesn't answer: Bazzite ships `tailscale` with the service off, each call waited about 2 s to give up, and its four made the overview take 8 s |
 | 19 | A Tailscale too old for `status --peers` is asked the rest all the same: it prints no status either, and v18 took that for a service that is off and showed a connected machine as not connected |
+| 20 | `running` says `!nosudo` where sudo refuses even to list the user's rules, and `running-nosudo` leaves sudo out: with only a password-protected rule (Ubuntu's `%sudo`), each poll had logged a refusal |
 
 ## Adding a fact
 

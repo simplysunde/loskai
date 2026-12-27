@@ -4,6 +4,22 @@
 
 **Read this when** you are about to reverse a decision — newest first, with the reasons.
 
+## 2026-12-27 — Status line v20: a machine whose sudo refuses is asked without it
+
+Codebox's log had `vm : a password is required ; COMMAND=list` every 35 s: Loskai's own poll.
+v8 took `sudo -n -l` for silent when refused (2026-11-11), and it isn't where the user's only
+rule wants a password, which is Ubuntu's default. Tried on sudo 1.9.13, 1.9.15 and 1.9.16 in
+containers: the first two log it, the last doesn't, and no other way of asking is silent on
+all three — `-v` is logged too, and leaving out `-n` fails a PAM login instead, which is
+worse.
+
+So sudo is asked less, not better: the line says `!nosudo` when refused, and Loskai asks that
+machine for `running-nosudo` for a day, or until **Test** or a reinstall. It is kept in
+memory: a restart costs one logged line a machine, and a rule that changes is noticed without
+anyone saying so. Not taken: writing the answer into the line at install (wrong as soon as
+the rules change), a mark on the machine (the status key only reads), and dropping sudo from
+the line (a user with full passwordless sudo would lose which service holds each port).
+
 ## 2026-12-25 — Enter and Esc both close a terminal that is done
 
 Sunde: "some terminals have esc and some have enter, i think both should be usuable if
@@ -1310,7 +1326,8 @@ instead.
 ## 2026-11-11 — Status line v8: sudo asked so it logs nothing
 
 _Its sudo check was wrong for a machine with Loskai's rule beside a password-protected
-`%sudo ALL`; v10 replaced it the next day (above)._
+`%sudo ALL`; v10 replaced it the next day (above). Nor is a refused `sudo -n -l` silent on
+every sudo: v20 (2026-12-27)._
 
 A review found every poll ran `sudo -n true` to decide whether to read a machine's
 listeners and guest addresses as root (v6, v7). Tried in a Debian container with sudo

@@ -28,14 +28,17 @@ logger = logging.getLogger(__name__)
 
 RUNNING_TTL = 30  # seconds a running list is reused — the Machines tab asks every 30 s
 FACTS_TTL = 60  # seconds an overview is reused — only a machine's own page asks
+NO_SUDO_TTL = 24 * 3600  # seconds a machine whose sudo refused is asked without it
 
 _running: dict[str, tuple[float, dict]] = {}
 _facts: dict[str, tuple[float, dict]] = {}
+_no_sudo: dict[str, float] = {}  # when each machine's sudo refused, by machine id
 
 
 def _drop_cached(machine_id: str) -> None:
     _running.pop(machine_id, None)
     _facts.pop(machine_id, None)
+    _no_sudo.pop(machine_id, None)
 
 
 class SshError(LoskaiError):
@@ -276,8 +279,10 @@ async def test(machine_id: str) -> dict:
     result = await _run(target, "true", host_key, what="test")
     if result.exit_status != 0:
         raise SshError(f"Logged in to {target.host}, but a command there failed", 502)
-    # A (re)install may have put a newer status line there: the overview is asked again.
+    # A (re)install may have put a newer status line there: the overview is asked again, and
+    # sudo, which may allow by now what it refused.
     _facts.pop(target.id, None)
+    _no_sudo.pop(target.id, None)
     return {"key": True, "running": await _read_running(target, host_key)}
 
 
@@ -351,7 +356,20 @@ async def _ask_status(target: Target, host_key: str, command: str, parse) -> dic
 
 
 async def _read_running(target: Target, host_key: str) -> dict:
-    view = await _ask_status(target, host_key, "running", status.parse_running)
+    """What runs on the machine, and cached. Sudo logs each refusal there, so a machine
+    whose sudo refused is asked without it for `NO_SUDO_TTL`."""
+    refused = _no_sudo.get(target.id)
+    ask_sudo = refused is None or time.monotonic() - refused >= NO_SUDO_TTL
+
+    def parse(output: str) -> dict:
+        view = status.parse_running(output)
+        if status.sudo_refused(output):
+            _no_sudo[target.id] = time.monotonic()
+        elif ask_sudo:
+            _no_sudo.pop(target.id, None)
+        return view
+
+    view = await _ask_status(target, host_key, "running" if ask_sudo else status.RUNNING_NO_SUDO, parse)
     _running[target.id] = (time.monotonic(), view)
     return view
 

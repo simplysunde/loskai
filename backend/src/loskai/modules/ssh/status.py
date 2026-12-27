@@ -16,18 +16,17 @@ from .logic import SUDO_RULE
 # A second key, used without anyone unlocking it, so each machine's running list works
 # without a password. The machine limits it, not Loskai: `restrict` (no shell, pty, forwarding),
 # `from=` the Docker host, and this forced command, which only reads. Whatever command the
-# client asks for, this runs instead; the request only picks one of two fixed answers
+# client asks for, this runs instead; the request only picks one of a few fixed answers
 # (`$SSH_ORIGINAL_COMMAND`, compared in a `case`, never run): `facts` — the machine's
-# overview — or anything else, what runs there. Each list falls back to `sudo -n` (never
-# prompts) where sudo allows it, and `!denied` marks one the user may not read. No double
-# quotes or backslashes: it sits inside `command="…"`. docs/reference/ssh-status.md is the
-# contract.
+# overview — or anything else, what runs there (`running-nosudo`: without asking sudo).
+# Each list falls back to `sudo -n` (never prompts) where sudo allows it, and `!denied`
+# marks one the user may not read. No double quotes or backslashes: it sits inside
+# `command="…"`. docs/reference/ssh-status.md is the contract.
 #
 # The version line changes when what is installed must change. A machine with an older
 # line still answers `running`, without what came later (ports v6, guest addresses v7);
-# `facts` before v5 asks for a reinstall. v8 asks sudo without being logged, and lists a
-# Proxmox host's guests once.
-STATUS_LINE_VERSION = 19
+# `facts` before v5 asks for a reinstall. v8 lists a Proxmox host's guests once.
+STATUS_LINE_VERSION = 20
 STATUS_HEAD = f"#loskai-status {STATUS_LINE_VERSION}"
 # The first line whose `facts` this Loskai reads (v6 to v8 and v10 changed nothing it
 # reads), and the first with a `#listen` section where the machine has `ss`.
@@ -53,19 +52,25 @@ def line_version(head: str) -> int | None:
     return int(m.group(1)) if m and int(m.group(1)) <= STATUS_LINE_VERSION else None
 
 _DOCKER_PS = "docker ps --format '{{.Names}}|{{.Image}}|{{.Status}}|{{.Ports}}'"
-# Whether sudo may be used, asked so that sudo logs nothing: `sudo -n true` — any command
-# sudo refuses — is logged as an incident, and may mail root, on every poll. `sudo -n -l`
-# lists the user's rules without logging, but answers as soon as *one* rule needs no
-# password (sudo's `listpw=any`), so whether a command is allowed (`sudo -n -l <command>`)
-# says nothing of whether it needs a password: with Loskai's own rule for updates beside
+# What `running` says when sudo refused even to list the user's rules, and the request that
+# leaves sudo out. A refusal is logged on the machine whichever way sudo is asked, so Loskai
+# asks a machine that said it without sudo for a while (`connect._read_running`), not to
+# fill its log with one every poll.
+SUDO_REFUSED = "!nosudo"
+RUNNING_NO_SUDO = "running-nosudo"
+# Whether sudo may be used: `sudo -n true` — any command sudo refuses — is logged as an
+# incident, and may mail root. `sudo -n -l` lists the user's rules, unlogged where *one* of
+# them needs no password (sudo's `listpw=any`) and refused where none does — so whether a
+# command is allowed (`sudo -n -l <command>`) says nothing of whether it needs a password: with Loskai's own rule for updates beside
 # a password-protected `ALL`, every check said yes and every use was refused, and logged.
 # So `S=1` only when the last rule for every command (`ALL`), as root, needs no password —
 # sudo goes by the last rule that matches. A narrower rule leaves `S=0`: the lists are read
 # as the user, and say what they couldn't read.
 _SUDO = (
-    "S=0; if [ $(id -u) != 0 ] && sudo -n -l 2>/dev/null "
-    "| grep -E '^[[:space:]]+[(](ALL|root)([[:space:]]*:[^)]*)?[)][[:space:]]+([A-Z_]+:[[:space:]]*)*ALL$' | tail -n 1 "
-    "| grep -q NOPASSWD; then S=1; fi; "
+    f"S=0; if [ $(id -u) != 0 ]; then case $SSH_ORIGINAL_COMMAND in {RUNNING_NO_SUDO}) ;; *) "
+    f"S=$({{ sudo -n -l 2>/dev/null || echo '{SUDO_REFUSED}'; }} "
+    f"| grep -E '^{SUDO_REFUSED}$|^[[:space:]]+[(](ALL|root)([[:space:]]*:[^)]*)?[)][[:space:]]+([A-Z_]+:[[:space:]]*)*ALL$' | tail -n 1); "
+    f"case $S in '{SUDO_REFUSED}') echo $S; S=0;; *NOPASSWD*) S=1;; *) S=0;; esac;; esac; fi; "
 )
 
 
@@ -287,6 +292,11 @@ LISTEN_ALSO = {"pveproxy"}
 # Services that answer HTTPS only on their port, so a route to it starts with Backend
 # speaks HTTPS on — over plain HTTP Proxmox's 8006 answers nothing a browser can use.
 HTTPS_ONLY = {"pveproxy"}
+
+
+def sudo_refused(output: str) -> bool:
+    """Whether sudo refused to answer `running` (v20) — so the next one can leave it out."""
+    return SUDO_REFUSED in output.splitlines()
 
 
 def parse_running(output: str) -> dict:

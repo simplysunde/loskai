@@ -3,6 +3,20 @@
 What changed for someone running Loskai, newest first. The reasons behind each change are
 in [`HISTORY.md`](docs/project/HISTORY.md).
 
+## Unreleased
+
+After updating:
+
+- **Install again**, once on each machine with SSH set up, in the machine's dialog: its cog
+  is amber until then.
+
+What changed:
+
+- **A machine's log no longer fills with refused `sudo` lines**: where your user's sudo asks
+  for a password, Loskai's check of what runs there left `a password is required` in the
+  log every 30 seconds. It now asks sudo once a day at most, and again when you press
+  **Test** or Loskai restarts.
+
 ## 0.2.0 — 2026-12-25
 
 After updating:
