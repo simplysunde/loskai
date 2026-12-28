@@ -253,7 +253,10 @@ A routed container or service drops out of the picker — it is a row now — so
 again is an edit, never a duplicate; a second name for the same service is a separate
 typed route. Loskai's own UI and AdGuard are ordinary instances with no reserved status.
 
-**Change URL** on a row edits that route; on an unrouted row it reads **Assign a URL**. The
+**Change URL** on a row edits that route; on an unrouted row it reads **Assign a URL**. It
+never changes the record's name, which is set as the record is made (the pick's, else the
+prefix) and edited in the row, beside the icon (`PATCH /api/instances/{id}`): the row holds
+what the Dashboard shows, the dialog the address. Two records may share a name. The
 Docker tab creates a route in one place only — the install wizard's last step — through the
 same request and the same pre-fill. A container linked to a route but since removed is an
 **orphan**, offered for clean-up rather than shown as healthy.

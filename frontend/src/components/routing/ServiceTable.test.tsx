@@ -1,7 +1,8 @@
-import { fireEvent, render, screen, within } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { expect, test, vi } from "vitest";
 
 import { ServiceTable, type Instance } from "./ServiceTable";
+import { ApiError } from "../../lib/api";
 
 function row(overrides: Partial<Instance> = {}): Instance {
   return {
@@ -269,4 +270,48 @@ test("an empty table says how to add the first one, by what the page offers", ()
 
   rerender(<ServiceTable rows={[]} caddySetUp={false} />);
   expect(screen.getByText("No services yet. Add a link to put one on the Dashboard.")).toBeInTheDocument();
+});
+
+test("a click on the name edits it in the row: Enter saves, and the field goes", async () => {
+  const onRename = vi.fn(async () => {});
+  render(<ServiceTable rows={[row()]} onRename={onRename} />);
+  fireEvent.click(screen.getByRole("button", { name: "Grafana" }));
+
+  const field = screen.getByRole("textbox", { name: "Name of Grafana" });
+  expect(field).toHaveFocus();
+  fireEvent.change(field, { target: { value: " Graphs " } });
+  fireEvent.keyDown(field, { key: "Enter" });
+
+  await waitFor(() => expect(screen.queryByRole("textbox")).not.toBeInTheDocument());
+  expect(onRename).toHaveBeenCalledExactlyOnceWith(expect.objectContaining({ id: "grafana" }), "Graphs");
+});
+
+test("Escape, or leaving the name as it was, saves nothing", () => {
+  const onRename = vi.fn(async () => {});
+  render(<ServiceTable rows={[row()]} onRename={onRename} />);
+
+  fireEvent.click(screen.getByRole("button", { name: "Grafana" }));
+  fireEvent.change(screen.getByRole("textbox"), { target: { value: "Graphs" } });
+  fireEvent.keyDown(screen.getByRole("textbox"), { key: "Escape" });
+  expect(screen.queryByRole("textbox")).not.toBeInTheDocument();
+
+  fireEvent.click(screen.getByRole("button", { name: "Grafana" }));
+  fireEvent.blur(screen.getByRole("textbox"));
+  expect(screen.queryByRole("textbox")).not.toBeInTheDocument();
+  expect(onRename).not.toHaveBeenCalled();
+});
+
+test("a refused name stays in its field, with why beneath", async () => {
+  render(<ServiceTable rows={[row()]} onRename={() => Promise.reject(new ApiError(422, "a name can't be empty"))} />);
+  fireEvent.click(screen.getByRole("button", { name: "Grafana" }));
+  fireEvent.change(screen.getByRole("textbox"), { target: { value: "" } });
+  fireEvent.keyDown(screen.getByRole("textbox"), { key: "Enter" });
+
+  expect(await screen.findByText("a name can't be empty")).toBeInTheDocument();
+  expect(screen.getByRole("textbox")).toHaveValue("");
+});
+
+test("a machine's name is its hostname: it isn't edited here", () => {
+  render(<ServiceTable rows={[row({ kind: "machine", name: "nas" })]} onRename={async () => {}} />);
+  expect(screen.queryByRole("button", { name: "nas" })).not.toBeInTheDocument();
 });

@@ -441,6 +441,10 @@ export function Routing() {
           onTogglePrivate={(row) => privateToggle.mutate(row)}
           onIcon={(row, file) => setIcon.mutate({ row, file })}
           onClearIcon={(row) => clearIcon.mutate(row)}
+          onRename={async (row, name) => {
+            await api.patch(`/api/instances/${row.id}`, { name });
+            await refreshRecords(qc);
+          }}
           onLink={(row) => {
             setAssignError(null);
             setLinkTarget(row);

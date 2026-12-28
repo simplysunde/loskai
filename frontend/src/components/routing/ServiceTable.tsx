@@ -1,7 +1,9 @@
-import { Eye, EyeOff, HardDrive, ImagePlus, Link as LinkIcon, Pencil, Plus, Trash2, Unlink, X } from "lucide-react";
+import { useState } from "react";
+import { Eye, EyeOff, HardDrive, ImagePlus, Link as LinkIcon, Loader2, Pencil, Plus, Trash2, Unlink, X } from "lucide-react";
 
 import { CARD_TABLE } from "../../lib/ui";
 import { dnsFine } from "../../lib/routes";
+import { useAutoSave } from "../../lib/useAutoSave";
 import { Hint } from "../shared/Hint";
 import { IconButton } from "../shared/IconButton";
 import { RouteLink } from "../shared/RouteLink";
@@ -58,6 +60,7 @@ export function ServiceTable({
   privateBusyId,
   onIcon,
   onClearIcon,
+  onRename,
   onLink,
   caddySetUp = true,
 }: {
@@ -74,6 +77,8 @@ export function ServiceTable({
   // Launcher icon: picking a file uploads it, and a row with one offers to clear it.
   onIcon?: (row: Instance, file: File) => void;
   onClearIcon?: (row: Instance) => void;
+  // The name the Dashboard shows; settles once the row has it, rejects with what refused it.
+  onRename?: (row: Instance, name: string) => Promise<unknown>;
   // Edit a link, or make one of an unrouted row.
   onLink?: (row: Instance) => void;
   // Caddy is set up: routes can be made.
@@ -112,16 +117,13 @@ export function ServiceTable({
             const machine = machineAt(row.upstream, machines);
             const link = row.route_mode === "direct";
             return (
-              <tr key={row.id} className="hover:bg-slate-900/40 max-sm:px-4 max-sm:py-3">
+              <tr key={row.id} className="group/row hover:bg-slate-900/40 max-sm:px-4 max-sm:py-3">
                 <td className="px-4 py-3 max-sm:basis-full">
                   <div className="flex items-center gap-2 font-medium text-slate-100">
                     {onIcon && !isMachine(row) && (
                       <IconPicker row={row} onPick={onIcon} onClear={onClearIcon} />
                     )}
-                    {row.name}
-                    <span className="rounded bg-slate-800 px-1.5 py-0.5 text-[10px] text-slate-400">
-                      {row.type}
-                    </span>
+                    <RowName row={row} onRename={isMachine(row) ? undefined : onRename} />
                   </div>
                   <div className="mt-1 text-xs">
                     {row.url ? (
@@ -293,6 +295,77 @@ export function DnsCell({
       )}
       {conflict && <StatusBadge status="degraded" label={<>{dns}conflict</>} />}
     </div>
+  );
+}
+
+// The name and its type. The name is edited where it is read, as the icon beside it is: a
+// click makes it a field. Its pencil shows over the row — always on a phone, which has no
+// hover — and comes last, so the room it keeps isn't a gap between the two.
+function RowName({ row, onRename }: { row: Instance; onRename?: (row: Instance, name: string) => Promise<unknown> }) {
+  const [editing, setEditing] = useState(false);
+  const name = <span className="min-w-0 max-sm:[overflow-wrap:anywhere]">{row.name}</span>;
+  const type = (
+    <span className="shrink-0 rounded bg-slate-800 px-1.5 py-0.5 text-[10px] text-slate-400">{row.type}</span>
+  );
+  if (!onRename) return <>{name}{type}</>;
+  if (editing) return <><NameField row={row} onRename={onRename} onDone={() => setEditing(false)} />{type}</>;
+  return (
+    <button
+      type="button"
+      title="Rename"
+      aria-label={row.name}
+      onClick={() => setEditing(true)}
+      className="group/name inline-flex min-w-0 items-center gap-2 text-left hover:text-teal-300"
+    >
+      {name}
+      {type}
+      <Pencil className="h-3 w-3 shrink-0 text-slate-500 sm:opacity-0 sm:group-hover/row:opacity-100 sm:group-focus-visible/name:opacity-100" />
+    </button>
+  );
+}
+
+// Open until the name is saved or left as it was; a refused one stays, saying why.
+function NameField({
+  row,
+  onRename,
+  onDone,
+}: {
+  row: Instance;
+  onRename: (row: Instance, name: string) => Promise<unknown>;
+  onDone: () => void;
+}) {
+  const { state, error, inputProps } = useAutoSave(
+    row.name,
+    async (name) => {
+      await onRename(row, name);
+      onDone();
+    },
+    { trim: true, failed: "Couldn't rename it" },
+  );
+  return (
+    <span className="flex min-w-0 flex-col gap-1">
+      <span className="flex items-center gap-1.5">
+        <input
+          autoFocus
+          aria-label={`Name of ${row.name}`}
+          {...inputProps}
+          onBlur={() => {
+            inputProps.onBlur();
+            if (inputProps.value.trim() === row.name) onDone();
+          }}
+          onKeyDown={(e) => {
+            inputProps.onKeyDown(e);
+            if (e.key === "Escape") onDone();
+          }}
+          disabled={state === "saving"}
+          className={`w-44 min-w-0 rounded border bg-slate-950 px-2 py-0.5 text-sm font-normal text-slate-100 outline-none focus:border-teal-500 ${
+            error ? "border-rose-500/60" : "border-slate-700"
+          }`}
+        />
+        {state === "saving" && <Loader2 className="h-3.5 w-3.5 animate-spin text-slate-500" />}
+      </span>
+      {error && <span className="text-xs font-normal text-rose-400">{error}</span>}
+    </span>
   );
 }
 

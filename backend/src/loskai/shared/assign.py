@@ -471,7 +471,6 @@ async def save_machine(
 # orchestration: a link has neither step, and branches there would be where two paths drift.
 
 _LINK_ID = re.compile(r"[^a-z0-9]+")
-LINK_NAME_MAX = 80
 
 
 def link_id(name: str) -> str:
@@ -498,11 +497,7 @@ async def make_link(
     """Create or edit a link. An existing record — by id, or the one linked to the container
     — becomes the link: a recipe install's unrouted record, or a link being edited. A routed
     one is refused, not torn down: that is `unassign`'s job, with its required Caddy step."""
-    name = name.strip()
-    if not name:
-        raise AssignError("a link needs a name", 422)
-    if len(name) > LINK_NAME_MAX:
-        raise AssignError(f"a link's name is at most {LINK_NAME_MAX} characters", 422)
+    name = instances_store.clean_name(name)
     upstream = upstream.strip()
     validate_upstream(upstream)
 

@@ -12,6 +12,8 @@ After updating:
 
 What changed:
 
+- **A route can be renamed**: click its name on **Routing**, as you click its icon. Until now
+  the name it was made with stayed, so two could be called the same on the Dashboard.
 - **A machine's log no longer fills with refused `sudo` lines**: where your user's sudo asks
   for a password, Loskai's check of what runs there left `a password is required` in the
   log every 30 seconds. It now asks sudo once a day at most, and again when you press

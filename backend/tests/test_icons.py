@@ -194,6 +194,19 @@ def test_renaming_changes_only_the_name(client):
     assert (stored.name, stored.private, stored.upstream) == ("Graphs", False, "192.168.10.50:3000")
 
 
+@pytest.mark.parametrize("name", ["", "   ", "x" * 81])
+def test_a_name_that_is_empty_or_too_long_is_refused(client, name):
+    before = instances_store.get_instance("grafana").name
+    assert client.patch("/api/instances/grafana", json={"name": name}).status_code == 422
+    assert instances_store.get_instance("grafana").name == before
+
+
+def test_a_new_name_loses_the_spaces_around_it_and_may_be_another_s(client):
+    instances_store.upsert_instance(instances_store.Instance(id="two", name="Graphs", type="external"))
+    assert client.patch("/api/instances/grafana", json={"name": "  Graphs "}).json()["name"] == "Graphs"
+    assert instances_store.get_instance("grafana").name == "Graphs"
+
+
 def test_a_machine_is_renamed_by_its_hostname_only(client):
     instances_store.upsert_instance(instances_store.Instance(id="nas", name="nas", type="external", kind="machine",
                                          subdomain="nas", route_mode="dns_only", upstream="192.168.10.60"))

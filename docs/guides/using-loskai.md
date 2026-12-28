@@ -93,6 +93,8 @@ A card is changed on its row in **Routing**:
   (**Private — hidden from dashboard**) and the card is gone.
 - **Give it an icon.** Click the square left of the service's name (**Set a launcher icon**)
   and pick a PNG, JPEG or WebP of at most 512 KB. The square shows it at once.
+- **Rename it.** Click the service's name, type another and press Enter. Esc leaves it as it
+  was. Its address stays the same: that is [**Change URL**](#change-or-remove-a-route).
 
 ## Certificate
 
@@ -294,7 +296,8 @@ neither, with **Delete** beside each.
 
 On the route's row:
 
-- The pencil (**Change URL**) opens the same fields. Change them and click **Assign**.
+- The pencil on the right (**Change URL**) opens the same fields. Change them and click
+  **Assign**. The name stays: click it to [rename it](#dashboard).
 - The broken link (**Remove route**) takes the name away and keeps the row, which then says
   **not routed**. Its **+** (**Assign a URL**) gives it a name again, and the chain
   (**Make a link**) makes it a link.

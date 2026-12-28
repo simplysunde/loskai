@@ -119,6 +119,21 @@ test("a row action that fails says so above the table", async () => {
 });
 
 
+test("a new name is sent on its own: the route isn't touched", async () => {
+  stubApi([ADGUARD_ROUTE]);
+  renderPage();
+
+  fireEvent.click(await screen.findByRole("button", { name: "AdGuard" }));
+  const field = screen.getByRole("textbox", { name: "Name of AdGuard" });
+  fireEvent.change(field, { target: { value: "DNS" } });
+  fireEvent.keyDown(field, { key: "Enter" });
+
+  await waitFor(() => expect(calls.some((c) => c.method === "PATCH")).toBe(true));
+  expect(calls.filter((c) => c.method !== "GET")).toEqual([
+    { path: "/api/instances/adguard", method: "PATCH", body: { name: "DNS" } },
+  ]);
+});
+
 test("without Caddy nothing offers a route — not AdGuard's pill either — and links are added", async () => {
   stubApi([], { status: "unconfigured" });
   renderPage();

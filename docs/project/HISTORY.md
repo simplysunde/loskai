@@ -4,6 +4,23 @@
 
 **Read this when** you are about to reverse a decision — newest first, with the reasons.
 
+## 2026-12-28 — A route is renamed in its row, not in its dialog
+
+Sunde had two routes called `loskai` and read the Dashboard as showing one by luck. It shows
+every public one (the other was private), but nothing in the UI could rename a route: its
+name was set as it was made, and Change URL only moved the address. The API had taken a new
+name all along.
+
+A Name field in Change URL was the plain answer, and Sunde found that dialog already "a bit
+on the too cluttered side". So the name is edited where it is read, as the icon beside it has
+been: the row holds what the Dashboard shows (icon, name, eye), the dialog the address. Not
+taken: folding Backend speaks HTTPS and Served over under a More to make room (it hides
+settings that matter), and refusing a name already used (nothing breaks, and the address
+under it tells two apart). The name isn't underlined with dots, which here means help: a
+small pencil shows over the row, and always on a phone.
+
+The API stored an empty name; `instances.clean_name` is now the one rule, a link's too.
+
 ## 2026-12-27 — Status line v20: a machine whose sudo refuses is asked without it
 
 Codebox's log had `vm : a password is required ; COMMAND=list` every 35 s: Loskai's own poll.

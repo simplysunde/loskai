@@ -115,6 +115,20 @@ def require(instance_id: str) -> Instance:
         raise LoskaiError(f"instance '{instance_id}' not found", 404)
     return inst
 
+NAME_MAX = 80
+
+
+def clean_name(name: str) -> str:
+    """The name of a route or a link, as it is stored — or a 422. Any words will do, the same
+    as another's too: the address under it tells two apart. (A machine's is its hostname.)"""
+    name = name.strip()
+    if not name:
+        raise LoskaiError("a name can't be empty", 422)
+    if len(name) > NAME_MAX:
+        raise LoskaiError(f"a name is at most {NAME_MAX} characters", 422)
+    return name
+
+
 def get_by_container(container: str) -> Instance | None:
     """The instance linked to a container (one per container) — used to keep a container
     assign idempotent so it never creates a duplicate docker instance."""
@@ -361,4 +375,7 @@ def patch_instance(instance_id: str, body: InstancePatch) -> Instance:
     inst = _require_owned(instance_id)
     if body.name is not None and is_machine(inst) and body.name != inst.name:
         raise HTTPException(status_code=409, detail="A machine's name is its hostname — rename it in its dialog")
-    return update_fields(instance_id, **body.model_dump(exclude_none=True)) or inst
+    fields = body.model_dump(exclude_none=True)
+    if body.name is not None:
+        fields["name"] = clean_name(body.name)
+    return update_fields(instance_id, **fields) or inst

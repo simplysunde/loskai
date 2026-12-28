@@ -24,11 +24,13 @@ export function saveNew(r: NewRoute | NewLink) {
 
 // What a change to the records makes stale: the record list (Routing, Machines, the
 // pickers), the DNS column, the Dashboard, and the container rows' routes and links. One
-// list, so every change refreshes every view of the records.
-export function refreshRecords(qc: QueryClient) {
-  for (const key of ["caddy-routes", "adguard-status", "dashboard", "docker-containers"]) {
-    qc.invalidateQueries({ queryKey: [key] });
-  }
+// list, so every change refreshes every view of the records. Settles once the record list
+// itself has been read again.
+export function refreshRecords(qc: QueryClient): Promise<void> {
+  const [records] = ["caddy-routes", "adguard-status", "dashboard", "docker-containers"].map((key) =>
+    qc.invalidateQueries({ queryKey: [key] }),
+  );
+  return records;
 }
 
 // GET /api/adguard/status: whether each routed name's rewrite is there, by instance id.
