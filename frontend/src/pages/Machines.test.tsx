@@ -851,7 +851,7 @@ test("a tool's action runs in the terminal, named — never as a command", async
   fireEvent.click(update);
 
   expect(await screen.findByText("Update — Storage box")).toBeInTheDocument();
-  expect(screen.getByText("shell at /api/ssh/machines/nas/terminal?tool=system&action=update")).toBeInTheDocument();
+  expect(await screen.findByText("shell at /api/ssh/machines/nas/terminal?tool=system&action=update")).toBeInTheDocument();
 });
 
 test("an action that is hard to undo asks first", async () => {
@@ -876,7 +876,7 @@ test("a row of the Running list gets the buttons of the tools that apply", async
 
   expect(await screen.findByText("Restart plex-1 — Storage box")).toBeInTheDocument();
   expect(
-    screen.getByText("shell at /api/ssh/machines/nas/terminal?tool=services&action=restart-container&target=plex-1"),
+    await screen.findByText("shell at /api/ssh/machines/nas/terminal?tool=services&action=restart-container&target=plex-1"),
   ).toBeInTheDocument();
 });
 
@@ -968,7 +968,7 @@ test("a tool the machine lacks is offered to add, when Loskai can install what i
   fireEvent.click(screen.getByRole("menuitem", { name: /Versions.*installs kubectl/ }));
 
   expect(await screen.findByText("Add Versions — Storage box")).toBeInTheDocument();
-  expect(screen.getByText("shell at /api/ssh/machines/nas/terminal?tool=versions&install=true")).toBeInTheDocument();
+  expect(await screen.findByText("shell at /api/ssh/machines/nas/terminal?tool=versions&install=true")).toBeInTheDocument();
 });
 
 test("a set-up machine's row has a button for each tool added there, how it stands in its title, opening its dialog", async () => {
@@ -2535,7 +2535,7 @@ test("a set-up machine's row updates its system in its terminal; the plain one h
   fireEvent.click(screen.getByRole("menuitem", { name: "Update system" }));
 
   expect(await screen.findByText("Update — Storage box")).toBeInTheDocument();
-  expect(screen.getByText("shell at /api/ssh/machines/nas/terminal?tool=system&action=update")).toBeInTheDocument();
+  expect(await screen.findByText("shell at /api/ssh/machines/nas/terminal?tool=system&action=update")).toBeInTheDocument();
 });
 
 test("a set-up machine's row reboots it from More, asking first", async () => {
@@ -2579,7 +2579,7 @@ test("updates without a password are allowed in the machine's terminal, and take
   fireEvent.click(toggle);
 
   expect(await screen.findByText("Allow updates without a password — Storage box")).toBeInTheDocument();
-  expect(screen.getByText("shell at /api/ssh/machines/nas/terminal?sudo=allow")).toBeInTheDocument();
+  expect(await screen.findByText("shell at /api/ssh/machines/nas/terminal?sudo=allow")).toBeInTheDocument();
 });
 
 test("an image-based system updates itself: said so, its Update greyed, no password rule to add", async () => {

@@ -1,6 +1,6 @@
 import { StrictMode } from "react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { fireEvent, render, screen, within } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import { afterEach, expect, test, vi } from "vitest";
 
 import type { LoskaiKey } from "../../lib/ssh";
@@ -163,6 +163,25 @@ test("a run is got ready once, so one terminal opens — in the dev build's Stri
   // A second answer would remount the terminal, opening a second session on the machine.
   expect(calls).toHaveLength(1);
   expect(new Set(sessions.map((s) => s.url)).size).toBe(1);
+});
+
+test("the password prompt can be sent, and a refusal is shown, in the dev build's StrictMode too", async () => {
+  const update = { tool: "system", action: "update", title: "Update" };
+  const { calls } = renderRun([
+    { body: { automatic: true, needs_password: true, user: "loskai", ticket: null } },
+    { body: { automatic: true, needs_password: true, ticket: "t1" } },
+  ], update, true);
+
+  fireEvent.change(await screen.findByLabelText("sudo password"), { target: { value: "right" } });
+  // Not still busy with the first question, whose answer opened this prompt.
+  expect(screen.getByRole("button", { name: "Run" })).toBeEnabled();
+  fireEvent.click(screen.getByRole("button", { name: "Run" }));
+  expect(await screen.findByText(/shell at .*sudo_password=true$/)).toBeInTheDocument();
+  expect(calls).toHaveLength(2);
+  cleanup();
+
+  renderRun([{ status: 409, body: { detail: "loskai may not use sudo there" } }], update, true);
+  expect(await screen.findByText("loskai may not use sudo there")).toBeInTheDocument();
 });
 
 test("a run sudo needs no password for opens at once; one that isn't automatic stays open when it ends", async () => {

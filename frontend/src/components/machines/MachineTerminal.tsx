@@ -98,18 +98,14 @@ export function MachineTerminal({
     },
   });
 
-  // Asked once the key is open, before anything runs — once: the dev build's StrictMode runs
-  // this twice before `isIdle` turns, and a second answer remounts the terminal, opening a
-  // second session that runs the action again. Cleared to ask anew, after an unlock.
-  const asked = useRef(false);
-  const again = () => {
-    asked.current = false;
-    prepare.reset();
-  };
+  // Asked once the key is open, before anything runs — from a timer, so the pass the dev
+  // build's StrictMode throws away asks nothing. Asked in both, the second answer would open
+  // a second session that runs the action again; asked in the first alone, `prepare` never
+  // hears its answer and stays pending, the password's Run button with it.
   useEffect(() => {
-    if (stage !== "preparing" || !prepare.isIdle || asked.current) return;
-    asked.current = true;
-    prepare.mutate(undefined);
+    if (stage !== "preparing" || !prepare.isIdle) return;
+    const timer = setTimeout(() => prepare.mutate(undefined));
+    return () => clearTimeout(timer);
   }, [stage, prepare]);
 
   // Locked — at the start, or the terminal closed because it locked meanwhile: your password,
@@ -121,7 +117,6 @@ export function MachineTerminal({
     void requestUnlock().then((ok) => {
       asking.current = false;
       if (!ok) return onClose();
-      asked.current = false;
       prepare.reset();
       setStage(run ? "preparing" : "terminal");
       setSession((n) => n + 1);
@@ -156,7 +151,7 @@ export function MachineTerminal({
             }}
             onClosed={(code, reason) => {
               if (code === LOCKED) {
-                again();
+                prepare.reset();
                 setStage("unlock");
               } else if (ended?.phase === "failed") {
                 // Enter, after reading why: it is done with.
@@ -236,7 +231,7 @@ export function MachineTerminal({
           waiting={waiting}
           onClosed={(code) => {
             if (code === LOCKED) {
-              again();
+              prepare.reset();
               setStage("unlock");
             } else if (code === ENDED && (prepared?.automatic || PROMPT.test(plain(tail.current)))) {
               // "Enter or Esc closes this", pressed. Anything else stays, saying why it closed.
