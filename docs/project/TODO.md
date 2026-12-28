@@ -5,8 +5,8 @@
 **Read this when** you want what is being built now, or the backlog.
 
 **Now:** no phase is in flight. **0.1.0**, the first public release (2026-11-17),
-**0.1.1** (2026-11-19) and **0.2.0** (2026-12-25) are out; what 0.2.0 changed is in
-`CHANGELOG.md`, each change asked for and done on its own since Phase 64 rather than as a
+**0.1.1** (2026-11-19), **0.2.0** (2026-12-25) and **0.2.1** (2026-12-28) are out; what each
+changed is in `CHANGELOG.md`, each change asked for and done on its own since Phase 64 rather than as a
 phase (Support Loskai, menus that open upward, a read-only project, a run started once in
 the dev build), its why in `HISTORY.md`. Next: a phase for what 1.0 promises.
 
