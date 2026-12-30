@@ -12,6 +12,28 @@ export function clipboardAction(
   return null;
 }
 
+// The keys a phone's keyboard lacks, as the terminal's buttons name them.
+export type TouchKey = "left" | "down" | "up" | "right" | "esc" | "tab" | "ctrl";
+
+const ARROWS = { up: "A", down: "B", right: "C", left: "D" };
+
+// What such a key sends. An arrow has two forms, and a program that asked for the second
+// (vim, tmux: `application`, xterm's applicationCursorKeysMode) may not know the first.
+export function touchKeyData(key: Exclude<TouchKey, "ctrl">, ctrl: boolean, application: boolean): string {
+  if (key === "esc") return "\x1b";
+  if (key === "tab") return "\t";
+  if (ctrl) return `\x1b[1;5${ARROWS[key]}`;
+  return `\x1b${application ? "O" : "["}${ARROWS[key]}`;
+}
+
+// What is typed after the Ctrl button: a letter as its control character, a capital too — a
+// phone's keyboard starts with one. Null for what isn't typing, which leaves Ctrl waiting:
+// xterm answers a program's questions (where the cursor is) the same way, from an escape.
+export function withCtrl(typed: string): string | null {
+  if (typed.startsWith("\x1b")) return null;
+  return /^[a-z@[\\\]^_]$/i.test(typed) ? String.fromCharCode(typed.charCodeAt(0) & 0x1f) : typed;
+}
+
 // The most an app may put on the clipboard in one go, as base64 — 1 MiB, far past any URL.
 const OSC52_MAX = 1 << 20;
 

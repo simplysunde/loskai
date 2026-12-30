@@ -1,5 +1,5 @@
 import { StrictMode } from "react";
-import { fireEvent, render, screen } from "@testing-library/react";
+import { act, fireEvent, render, screen } from "@testing-library/react";
 import { expect, test, vi } from "vitest";
 
 import { copyText } from "../../lib/clipboard";
@@ -10,6 +10,8 @@ vi.mock("../../lib/clipboard", () => ({ copyText: vi.fn(async () => true) }));
 
 // xterm needs a real canvas; a terminal that does nothing will do, keeping its key handler.
 let keys: ((e: KeyboardEvent) => boolean) | null = null;
+// Typing in it: what a phone's keyboard, or a key's button, hands on.
+let type: (data: string) => void = () => {};
 vi.mock("@xterm/xterm", () => ({
   Terminal: class {
     cols = 80;
@@ -20,7 +22,14 @@ vi.mock("@xterm/xterm", () => ({
     attachCustomKeyEventHandler(handler: (e: KeyboardEvent) => boolean) {
       keys = handler;
     }
-    onData = () => ({ dispose() {} });
+    modes = { applicationCursorKeysMode: false };
+    onData(handler: (data: string) => void) {
+      type = handler;
+      return { dispose() {} };
+    }
+    input(data: string) {
+      type(data);
+    }
     onResize = () => ({ dispose() {} });
     hasSelection = () => false;
     // What it shows: a long line wrapped onto a second row, then blank rows.
@@ -217,4 +226,100 @@ test.each([true, false])("Copy takes what the terminal shows, a wrapped line who
     "error: failed to push some refs to 'ssh://host/repo.git'\n[failed, exit 1] Enter or Esc closes this.",
   );
   expect(await screen.findByText(/Copied 99 characters/)).toBeTruthy();
+});
+
+// Every open socket, and what was sent on them, as text.
+function stubSocket() {
+  const sent: string[] = [];
+  const sockets: { onclose?: (e: { code: number; reason: string }) => void }[] = [];
+  vi.stubGlobal(
+    "WebSocket",
+    Object.assign(
+      class {
+        readyState = 1;
+        onclose?: (e: { code: number; reason: string }) => void;
+        constructor() {
+          sockets.push(this);
+        }
+        close() {}
+        send(data: Uint8Array) {
+          sent.push(new TextDecoder().decode(data));
+        }
+      },
+      { OPEN: 1 },
+    ),
+  );
+  return { sent, sockets };
+}
+
+test("the keys a phone lacks are buttons: arrows, Esc and Tab, and Ctrl for the next key", async () => {
+  const { sent, sockets } = stubSocket();
+  render(<XtermSession url="/api/ssh/machines/nas/terminal" />);
+  await vi.waitFor(() => expect(sockets).toHaveLength(1));
+  const press = (name: string) => fireEvent.click(screen.getByRole("button", { name }));
+
+  press("Up");
+  press("Esc");
+  press("Tab");
+  expect(sent.splice(0)).toEqual(["\x1b[A", "\x1b", "\t"]);
+
+  const ctrl = screen.getByRole("button", { name: "Ctrl" });
+  press("Ctrl");
+  expect(ctrl).toHaveAttribute("aria-pressed", "true");
+  act(() => type("\x1b[1;1R")); // xterm answering a program: Ctrl still waits
+  act(() => type("c"));
+  act(() => type("c"));
+  expect(sent.splice(0)).toEqual(["\x1b[1;1R", "\x03", "c"]);
+  expect(ctrl).toHaveAttribute("aria-pressed", "false");
+
+  // Pressed twice, it is off again.
+  press("Ctrl");
+  press("Ctrl");
+  act(() => type("c"));
+  expect(sent).toEqual(["c"]);
+});
+
+test("an arrow held down repeats, and letting go isn't one press more", async () => {
+  const { sent, sockets } = stubSocket();
+  render(<XtermSession url="/api/ssh/machines/nas/terminal" />);
+  await vi.waitFor(() => expect(sockets).toHaveLength(1));
+  const down = screen.getByRole("button", { name: "Down" });
+
+  vi.useFakeTimers();
+  try {
+    fireEvent.pointerDown(down);
+    vi.advanceTimersByTime(600);
+    const held = sent.length;
+    expect(held).toBeGreaterThan(1);
+    fireEvent.pointerUp(down);
+    fireEvent.click(down);
+    vi.advanceTimersByTime(600);
+    expect(sent).toHaveLength(held);
+  } finally {
+    vi.useRealTimers();
+  }
+  fireEvent.pointerDown(down);
+  fireEvent.pointerUp(down);
+  fireEvent.click(down);
+  expect(sent.at(-1)).toBe("\x1b[B");
+});
+
+test("the Esc button does what the Escape key does: Enter for a run that waits, then closes", async () => {
+  const { sent, sockets } = stubSocket();
+  const onClose = vi.fn();
+  render(<Overlay onClose={onClose} waiting={() => true} />);
+  await vi.waitFor(() => expect(sockets).toHaveLength(1));
+
+  fireEvent.click(screen.getByRole("button", { name: "Esc" }));
+  expect(sent).toEqual(["\r"]);
+  expect(onClose).not.toHaveBeenCalled();
+  sockets[0].onclose?.({ code: 1000, reason: "" });
+  fireEvent.click(screen.getByRole("button", { name: "Esc" }));
+  expect(onClose).toHaveBeenCalledOnce();
+});
+
+test("the quick terminal has no keys to press", () => {
+  stubSocket();
+  render(<XtermSession url="/api/ssh/machines/nas/terminal" keys={false} />);
+  expect(screen.queryByRole("button", { name: "Up" })).toBeNull();
 });

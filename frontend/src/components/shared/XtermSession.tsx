@@ -5,9 +5,10 @@ import { Check, Copy, Keyboard } from "lucide-react";
 import "@xterm/xterm/css/xterm.css";
 
 import { copyText } from "../../lib/clipboard";
-import { clipboardAction, decodeOsc52 } from "../../lib/terminalKeys";
+import { clipboardAction, decodeOsc52, touchKeyData, withCtrl, type TouchKey } from "../../lib/terminalKeys";
 import { closeTop } from "../../lib/useEscape";
 import { Hint } from "./Hint";
+import { TerminalKeys } from "./TerminalKeys";
 
 const KEYS_HINT =
   "Tab completes on the remote shell. Ctrl+Shift+C copies the selection (Ctrl+C too, while " +
@@ -62,7 +63,8 @@ export function XtermSession({
   waiting?: () => boolean;
   toolbar?: (run: (command: string) => void) => ReactNode;
   height?: string;
-  // The keyboard icon listing the terminal's keys; the quick terminal leaves it out.
+  // The keyboard icon listing the terminal's keys — on a touch screen, buttons for those its
+  // keyboard lacks; the quick terminal leaves both out.
   keys?: boolean;
 }) {
   const hostRef = useRef<HTMLDivElement>(null);
@@ -75,6 +77,14 @@ export function XtermSession({
   onOutputRef.current = onOutput;
   const waitingRef = useRef(waiting);
   waitingRef.current = waiting;
+  const endedRef = useRef(false);
+  // The Ctrl button, waiting for its key: read as it is typed, and lit.
+  const ctrlRef = useRef(false);
+  const [ctrl, setCtrl] = useState(false);
+  const armCtrl = (on: boolean) => {
+    ctrlRef.current = on;
+    setCtrl(on);
+  };
   const [copied, setCopied] = useState<Copied | null>(null);
   // Said beside the buttons; a copy that went through goes after a moment.
   const showCopied = (text: string, ok: boolean) => {
@@ -102,10 +112,10 @@ export function XtermSession({
     // run that has ended and waits reads a line on the machine, so Escape is sent as the
     // Enter it reads — and kept from the dialog, which closes when the session has ended.
     // A key held down counts once: the Enter that ended a session doesn't also close it.
-    let ended = false;
+    endedRef.current = false;
     term.attachCustomKeyEventHandler((e) => {
-      if (ended && e.key === "Escape") return false;
-      if (ended && e.key === "Enter") {
+      if (endedRef.current && e.key === "Escape") return false;
+      if (endedRef.current && e.key === "Enter") {
         if (e.type === "keydown" && !e.repeat) closeTop();
         return false;
       }
@@ -178,15 +188,17 @@ export function XtermSession({
       };
       socket.onclose = (e) => {
         const why = e.reason ? `: ${e.reason}` : "";
-        ended = true;
+        endedRef.current = true;
         term.write(`\r\n\x1b[90m[session closed${why}] Enter or Esc closes this.\x1b[0m\r\n`);
         onClosedRef.current?.(e.code, e.reason);
       };
       ws = wsRef.current = socket;
     });
 
-    const dataSub = term.onData((d) => {
-      if (ws?.readyState === WebSocket.OPEN) ws.send(encoder.encode(d));
+    const dataSub = term.onData((typed) => {
+      const held = ctrlRef.current ? withCtrl(typed) : null;
+      if (held !== null) armCtrl(false);
+      if (ws?.readyState === WebSocket.OPEN) ws.send(encoder.encode(held ?? typed));
     });
     const resizeSub = term.onResize(sendResize);
     const onWinResize = () => fit.fit();
@@ -212,6 +224,19 @@ export function XtermSession({
     wsRef.current?.send(new TextEncoder().encode(command + "\n"));
   };
 
+  // A key's button, as if it were typed. Esc does all that the Escape key does here.
+  const press = (key: TouchKey) => {
+    const term = termRef.current;
+    if (!term) return;
+    const held = ctrlRef.current;
+    armCtrl(key === "ctrl" && !held);
+    if (key === "ctrl") return;
+    if (key === "esc" && endedRef.current) return closeTop();
+    const enter = key === "esc" && waitingRef.current?.();
+    term.input(enter ? "\r" : touchKeyData(key, held, term.modes.applicationCursorKeysMode));
+  };
+  const touchKeys = keys && <TerminalKeys ctrl={ctrl} onKey={press} />;
+
   const copyOutput = () => {
     const text = termRef.current ? terminalText(termRef.current) : "";
     if (text) void copyText(text).then((ok) => showCopied(text, ok));
@@ -219,10 +244,11 @@ export function XtermSession({
 
   return (
     <>
-      <div className="mb-2 flex items-start gap-2">
-        <div className="min-w-0 flex-1">{toolbar?.(run)}</div>
+      <div className="mb-2 flex flex-wrap items-start gap-2">
+        {/* The touch keys keep their width: the blocked copy's button goes on a line below. */}
+        <div className={`flex-1 ${toolbar ? "min-w-0" : "min-w-fit"}`}>{toolbar ? toolbar(run) : touchKeys}</div>
         {copied?.ok && (
-          <span className="flex shrink-0 items-center gap-1 text-xs text-emerald-300">
+          <span className="flex shrink-0 items-center gap-1 text-xs text-emerald-300 pointer-coarse:hidden">
             <Check className="h-3.5 w-3.5" /> Copied {copied.text.length} characters
           </span>
         )}
@@ -230,7 +256,7 @@ export function XtermSession({
           <button
             title="The browser didn't let the terminal copy by itself — this copies it"
             onClick={() => void copyText(copied.text).then((ok) => ok && setCopied(null))}
-            className="flex shrink-0 items-center gap-1 rounded-md border border-amber-500/40 px-1.5 py-0.5 text-xs text-amber-300 hover:bg-amber-500/10"
+            className="flex shrink-0 items-center gap-1 rounded-md border border-amber-500/40 px-1.5 py-0.5 text-xs text-amber-300 hover:bg-amber-500/10 pointer-coarse:order-last"
           >
             <Copy className="h-3.5 w-3.5" /> Copy {copied.text.length} characters
           </button>
@@ -239,16 +265,19 @@ export function XtermSession({
           onClick={copyOutput}
           aria-label="Copy the output"
           title="Copy the output"
-          className="shrink-0 rounded p-0.5 text-slate-500 hover:bg-slate-800 hover:text-slate-300"
+          className="shrink-0 rounded p-0.5 text-slate-500 hover:bg-slate-800 hover:text-slate-300 pointer-coarse:py-2.5"
         >
-          <Copy className="h-4 w-4" />
+          {/* Beside the touch keys there is no room to say it was copied: a check does. */}
+          {copied?.ok && <Check className="hidden h-4 w-4 text-emerald-300 pointer-coarse:block" />}
+          <Copy className={`h-4 w-4 ${copied?.ok ? "pointer-coarse:hidden" : ""}`} />
         </button>
         {keys && (
-          <Hint text={KEYS_HINT} className="shrink-0 text-slate-500">
+          <Hint text={KEYS_HINT} className="shrink-0 text-slate-500 pointer-coarse:hidden">
             <Keyboard aria-label="Keyboard shortcuts" className="h-4 w-4" />
           </Hint>
         )}
       </div>
+      {toolbar && touchKeys && <div className="mb-2 hidden pointer-coarse:block">{touchKeys}</div>}
       <div ref={hostRef} className={`${height} rounded-lg bg-slate-950 p-2`} />
     </>
   );

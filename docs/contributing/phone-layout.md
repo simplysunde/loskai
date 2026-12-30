@@ -47,6 +47,10 @@ break the phone, nor the other way round.
 - **A control shown on hover is always shown on a phone**, which has no hover:
   `focus:opacity-100 sm:opacity-0 sm:group-hover:opacity-100` — a machine's copy buttons,
   the launcher icon's remove ×. Never `hidden group-hover:block`, which a phone never shows.
+- **What stands in for a keyboard goes by touch, not width:** `pointer-coarse:`, which a
+  tablet matches too and a narrow desktop window doesn't — the terminal's arrows, Esc, Tab
+  and Ctrl. Such a button prevents `mousedown`'s default, or tapping it closes the phone's
+  keyboard.
 - **A detail cut with an ellipsis needs another way to be read.** A phone has no hover, so
   its tooltip is out of reach. Give it a line of its own (Routing's AdGuard and Caddy rows),
   or leave it out where another section shows it (a machine's address in its dialog's

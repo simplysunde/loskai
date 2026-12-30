@@ -407,6 +407,14 @@ icon at the top lists its keys:
 The copy icon beside it copies everything the terminal shows, to paste an error whole. It is
 on every terminal, the drop-down one too.
 
+On a phone, buttons above the terminal stand in for the keys its keyboard lacks, a
+container's terminal too:
+
+- The arrows move through menus and earlier commands. Hold one to repeat it.
+- **Esc** and **Tab** are those keys.
+- **Ctrl** is for the next key: tap it, and it stays lit until you type a letter. **Ctrl**
+  then `c` stops what is running.
+
 ### A machine's dialog
 
 The cog on a machine's row (**Machine settings**) opens it. The menu down its side jumps to

@@ -4,6 +4,24 @@
 
 **Read this when** you are about to reverse a decision — newest first, with the reasons.
 
+## 2026-12-30 — The terminal's missing keys on a phone, above it
+
+Sunde, on the terminal on a phone: "In the cases where a tui or navigation is needed a phone
+keyboard has no arrow keys", and proposed arrows at the top left, on the copy button's row.
+That is where they are: the row was empty there, and below the terminal the phone's own
+keyboard would cover them. Esc, Tab and Ctrl came along, since arrows alone lead into
+programs with no way out; Enter is on the phone's keyboard.
+
+- **By touch, not width** (`pointer-coarse:`): a tablet lacks the keys as well. The keyboard
+  icon, which lists a real keyboard's shortcuts, goes there, and a copy is confirmed by a
+  check on its icon: at 360px the seven keys take the row.
+- **Ctrl waits for the next key**, rather than a button each for Ctrl+C and Ctrl+B. What
+  xterm answers a program by itself comes the same way as typing, so an escape sequence
+  leaves it waiting (`withCtrl`).
+- **The buttons type through xterm** (`term.input`), so there is one path to the socket, and
+  an arrow takes the form the program asked for: tmux and vim switch it.
+- **The drop-down terminal has none**: its runs ask for nothing but Enter.
+
 ## 2026-12-28 — A route is renamed in its row, not in its dialog
 
 Sunde had two routes called `loskai` and read the Dashboard as showing one by luck. It shows

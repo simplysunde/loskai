@@ -474,7 +474,8 @@ pty, so nothing is left running. Both terminals are one component (`XtermSession
 to the remote shell, which completes; Ctrl+Shift+C copies (Ctrl+C too while text is
 selected); Ctrl+V and Ctrl+Shift+V paste through the browser, so it works over plain HTTP
 too; and what a program in it copies — tmux, Claude Code, through OSC 52 — reaches the
-browser's clipboard. The **SSH log** (`data/ssh/sessions.log`, shown in Settings › Logs, and a machine's own in
+browser's clipboard. On a touch screen it has buttons for the keys a phone's keyboard lacks
+(`TerminalKeys`), which type through xterm like any key. The **SSH log** (`data/ssh/sessions.log`, shown in Settings › Logs, and a machine's own in
 its dialog — an admin's, as every log is) records sessions and
 installs — never keystrokes, which can be a password typed at a `sudo` prompt.
 

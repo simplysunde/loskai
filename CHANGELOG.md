@@ -3,6 +3,14 @@
 What changed for someone running Loskai, newest first. The reasons behind each change are
 in [`HISTORY.md`](docs/project/HISTORY.md).
 
+## Unreleased
+
+What changed:
+
+- **The terminal has arrow keys on a phone**, with **Esc**, **Tab** and **Ctrl**, in a row
+  above it: a phone's keyboard has none of them, so a menu or tmux couldn't be used. Hold an
+  arrow to repeat it; tap **Ctrl**, then a letter, to stop a command with Ctrl+C.
+
 ## 0.2.1 — 2026-12-28
 
 After updating:
